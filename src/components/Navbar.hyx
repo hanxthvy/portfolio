@@ -215,12 +215,18 @@ component Navbar():
                 div(className="flex items-center gap-3 sm:gap-6"):
                     button(
                         onClick=toggle_menu,
-                        className="w-10 h-10 p-2 inline-flex flex-col justify-center items-center gap-[5px] bg-transparent hover:bg-black/5 active:bg-black/10 rounded-[6px] transition-colors cursor-pointer select-none relative z-50",
+                        className="w-10 h-10 p-2 inline-flex flex-col justify-center items-center gap-[5px] bg-transparent hover:bg-black/5 active:bg-white/10 rounded-[6px] transition-colors cursor-pointer select-none relative z-50",
                         aria_label="Toggle Menu",
                     ):
-                        span(ref=bar1_ref, className="w-5 h-[1.8px] bg-[#26251e] rounded-full transition-transform origin-center")
-                        span(ref=bar2_ref, className="w-5 h-[1.8px] bg-[#26251e] rounded-full transition-transform origin-center")
-                        span(ref=bar3_ref, className="w-5 h-[1.8px] bg-[#26251e] rounded-full transition-transform origin-center")
+                        # Warna bar: `var(--color-ink)`, bukan hex tetap.
+                        #
+                        # Sebelumnya bg-[#26251e] -- hampir sama dengan latar
+                        # gelap (rgb 38,37,30 di atas 20,20,19), jadi tombolnya
+                        # tidak terlihat sama sekali. Hex tetap itu tidak ikut
+                        # dipetakan oleh aturan html.dark di index.css.
+                        span(ref=bar1_ref, className="w-5 h-[1.8px] bg-[#faf9f5] rounded-full transition-transform origin-center")
+                        span(ref=bar2_ref, className="w-5 h-[1.8px] bg-[#faf9f5] rounded-full transition-transform origin-center")
+                        span(ref=bar3_ref, className="w-5 h-[1.8px] bg-[#faf9f5] rounded-full transition-transform origin-center")
 
         div(
             ref=pre_container_ref,

@@ -22,7 +22,7 @@ component Contact():
                 div(className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-sm sm:max-w-none"):
                     a(
                         href="mailto:contact@hanz.dev",
-                        className="h-11 px-6 inline-flex items-center justify-center rounded-[8px] bg-[#26251e] text-[#f7f7f4] text-sm font-medium hover:bg-[#a9583e] transition-colors shadow-sm",
+                        className="h-11 px-6 inline-flex items-center justify-center rounded-[8px] bg-[#faf9f5] text-[#141413] text-sm font-medium hover:bg-[#cc785c] transition-colors shadow-sm",
                     ):
                         span(): "Kirim Email"
                         span(className="ml-2 font-mono text-xs"): "↗"

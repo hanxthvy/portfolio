@@ -64,8 +64,8 @@ component Projects():
                     div(className="flex items-center justify-between mb-6"):
                         span(className="text-xs font-mono font-medium text-[#6c6a64] tracking-wider uppercase"):
                             f"// {prj['category']}"
-                        div(className="w-8 h-8 rounded-full border border-[#e6e5e0] group-hover:border-[#26251e] group-hover:bg-[#26251e] flex items-center justify-center transition-all duration-300"):
-                            span(className="text-xs font-mono text-[#6c6a64] group-hover:text-white transition-colors"):
+                        div(className="w-8 h-8 rounded-full border border-[#e6e5e0] group-hover:border-[#faf9f5] group-hover:bg-[#faf9f5] flex items-center justify-center transition-all duration-300"):
+                            span(className="text-xs font-mono text-[#6c6a64] group-hover:text-[#141413] transition-colors"):
                                 "↗"
 
                     h2(className="text-[20px] font-semibold leading-[1.3] text-[#26251e] group-hover:text-[#a9583e] transition-colors mb-3 tracking-tight"):

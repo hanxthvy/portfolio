@@ -274,6 +274,14 @@ html.dark .group-hover\:text-\[\#a9583e\] {
   color: var(--color-primary) !important;
 }
 
+/* Panah di lingkaran kartu proyek.
+   Latar lingkarannya berubah jadi terang saat hover, tapi aturan
+   `html.dark .text-[#6c6a64]` di atas memaksa warnanya tetap abu-abu
+   dengan !important -- jadi panah terang di atas lingkaran terang. */
+html.dark .group:hover .group-hover\:text-\[\#141413\] {
+  color: #141413 !important;
+}
+
 html.dark .border-\[\#e6e5e0\],
 html.dark .divide-\[\#e6e5e0\] > :not([hidden]) ~ :not([hidden]),
 html.dark .border-\[\#cfcdc4\],
