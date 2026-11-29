@@ -31,7 +31,16 @@ CELAH = 0.12
 # Di layar selebar ini ke atas, kartu berubah jadi dua kolom: teks di kiri,
 # foto di kanan. Di bawahnya tetap satu kolom bertumpuk, karena dua kolom di
 # layar sempit membuat teksnya terlalu sempit untuk dibaca.
-AMBANG_DUA_KOLOM = 900
+AMBANG_DUA_KOLOM = 1024
+
+# Lebar kartu berhenti tumbuh di sini.
+#
+# Sebelumnya kartu = 90% lebar layar TANPA batas atas, jadi di 1920 kartunya
+# 1728px lebar dan 620px tinggi: satu panel raksasa dengan teks 18px di
+# dalamnya. "Responsif" bukan berarti ikut melebar tanpa akhir -- setelah
+# titik ini kartu berhenti, sisanya jadi margin, dan deretan kartunya tetap
+# bisa digeser.
+LEBAR_MAKS = 1080
 
 # Bagian lebar kartu yang dipakai foto pada tata letak dua kolom.
 FOTO_KOLOM = 0.46
@@ -166,6 +175,8 @@ component ScrollCards(items=None, on_open=None):
             # kanannya dipotong `overflow: hidden` berapa pun posisinya.
             if kw > wadah:
                 kw = wadah
+            if kw > LEBAR_MAKS:
+                kw = LEBAR_MAKS
             jarak = kw * (1 + CELAH)
             st["kw"] = kw
             st["jarak"] = jarak
