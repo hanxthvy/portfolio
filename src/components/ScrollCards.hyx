@@ -31,10 +31,17 @@ CELAH = 0.12
 # Di layar selebar ini ke atas, kartu berubah jadi dua kolom: teks di kiri,
 # foto di kanan. Di bawahnya tetap satu kolom bertumpuk, karena dua kolom di
 # layar sempit membuat teksnya terlalu sempit untuk dibaca.
-AMBANG_DUA_KOLOM = 768
+AMBANG_DUA_KOLOM = 900
 
 # Bagian lebar kartu yang dipakai foto pada tata letak dua kolom.
 FOTO_KOLOM = 0.46
+
+# Satu kolom: tinggi foto diturunkan dari RUANG yang tersisa setelah teks,
+# bukan dari persentase tinggi kartu. Dua batas mencegah foto jadi pita tipis
+# (layar pendek) atau menggelembung (layar sangat tinggi).
+FOTO_ASPEK = 0.62
+FOTO_ASPEK_MIN = 0.22
+FOTO_ASPEK_MAKS = 0.95
 
 FOTO_TINGGI = 0.486
 FOTO_KELUAR = 0.257
@@ -168,30 +175,44 @@ component ScrollCards(items=None, on_open=None):
             # sisa viewport: dengan begitu tinggi kartu sama di setiap lebar
             # layar dan tidak ikut melar ketika jendela ditinggikan.
             avail = baris.clientHeight or 0
+
+            # Tinggi kartu dua kolom diturunkan dari LEBAR kolom foto, jadi
+            # potongan fotonya sama di semua lebar layar. Sisa ruang vertikal
+            # dibagi rata ke atas dan bawah: baris yang menempel ke atas
+            # menyisakan ratusan piksel kosong di bawah pada layar tinggi
+            # (terukur 482px di 768x1024, 570px di 834x1112), dan celah
+            # sepihak sebesar itu terbaca sebagai tata letak yang belum jadi.
             tinggi_kartu = 0.0
+            atas = 0.0
             if dua_kolom:
                 tinggi_kartu = kw * FOTO_KOLOM * RASIO_KARTU
                 if tinggi_kartu < TINGGI_MIN_KARTU:
                     tinggi_kartu = TINGGI_MIN_KARTU
                 if avail > 0 and tinggi_kartu > avail:
                     tinggi_kartu = avail
+                if avail > tinggi_kartu:
+                    atas = (avail - tinggi_kartu) / 2
 
             kiri = []
             for i in range(len(baris.children)):
                 el = baris.children[i]
                 el.style.width = f"{kw:.2f}px"
                 # Dua kolom: kartu setinggi hasil hitungan di atas, ditempel
-                # ke atas area. Satu kolom: tetap mengisi sisa tinggi, karena
-                # di layar sempit foto menonjol ke atas kartu dan tata letaknya
-                # memang butuh seluruh ruang.
+                # dengan sisa ruang dibagi rata. Satu kolom: tinggi mengikuti
+                # ISI kartu, bukan sisa layar.
+                #
+                # Versi sebelumnya memakai `height: 100%` di satu kolom. Foto
+                # hanya 48.6% tinggi kartu dan deskripsinya ~100px, jadi kartu
+                # 610px menyisakan pita kosong ~245px di bawah teks -- terukur
+                # di 390x844: kartu 610, isi teks 103.
                 if dua_kolom:
                     el.style.height = f"{tinggi_kartu:.2f}px"
-                    el.style.top = "0px"
+                    el.style.top = f"{atas:.2f}px"
                     el.style.transform = "none"
                 else:
-                    el.style.height = "100%"
-                    el.style.top = "50%"
-                    el.style.transform = "translateY(-50%)"
+                    el.style.height = "auto"
+                    el.style.top = "0px"
+                    el.style.transform = "none"
                 x_kartu = (wadah - kw) / 2 + i * jarak
                 el.style.left = f"{x_kartu:.2f}px"
                 kiri.append(x_kartu)
@@ -208,9 +229,6 @@ component ScrollCards(items=None, on_open=None):
                 badan = el.querySelector(".kartu-badan")
                 if not badan:
                     continue
-                th = badan.getBoundingClientRect().height
-                if th <= 0:
-                    continue
                 foto = badan.querySelector("[data-foto]")
                 teks = badan.querySelector("[data-teks]")
 
@@ -222,45 +240,110 @@ component ScrollCards(items=None, on_open=None):
                     # bawahnya) hanya masuk akal kalau kartu sempit dan
                     # tinggi. Di desktop kartu jadi lebar dan pendek, dan
                     # foto yang menonjol ke atas cuma memakan ruang teks.
+                    badan.style.marginTop = "0px"
+                    badan.style.overflow = "visible"
                     if foto:
+                        foto.style.position = "absolute"
                         foto.style.top = "0px"
-                        foto.style.height = "100%"
+                        foto.style.bottom = "0px"
                         foto.style.left = "auto"
                         foto.style.right = "0"
                         foto.style.width = f"{FOTO_KOLOM * 100:.1f}%"
+                        foto.style.height = "100%"
                         foto.style.borderRadius = "0 14px 14px 0"
                     if teks:
+                        teks.style.position = "absolute"
                         teks.style.top = "0"
-                        teks.style.height = "100%"
+                        teks.style.bottom = "0"
+                        teks.style.left = "0"
                         teks.style.right = "auto"
                         teks.style.width = f"{(1 - FOTO_KOLOM) * 100:.1f}%"
+                        teks.style.height = "100%"
                         teks.style.justifyContent = "center"
-                    badan.style.marginTop = "0px"
                 else:
-                    # Layar sempit: foto menonjol ke atas kartu, teks di
-                    # bawahnya -- seperti sebelumnya.
+                    # Layar sempit: foto di ATAS, teks di bawahnya, keduanya
+                    # statis -- kartu tumbuh mengikuti isinya.
+                    #
+                    # Versi sebelumnya memposisikan teks secara absolut dengan
+                    # `top: 22.9%` DAN `bottom: 0`, jadi kotak teksnya ditarik
+                    # memanjang sampai dasar kartu sementara isinya 103px
+                    # menempel di atas. Sisanya pita kosong di dalam kartu.
+                    badan.style.marginTop = "0px"
+                    badan.style.overflow = "hidden"
                     if foto:
-                        foto.style.top = f"{-FOTO_KELUAR * th:.1f}px"
-                        foto.style.height = f"{FOTO_TINGGI * th:.1f}px"
-                        foto.style.left = "0"
-                        foto.style.right = "0"
-                        foto.style.width = "auto"
-                        foto.style.borderRadius = "10px"
+                        foto.style.position = "static"
+                        foto.style.top = "auto"
+                        foto.style.bottom = "auto"
+                        foto.style.left = "auto"
+                        foto.style.right = "auto"
+                        foto.style.width = "100%"
+                        foto.style.height = f"{kw * FOTO_ASPEK:.2f}px"
+                        foto.style.flexShrink = "0"
+                        foto.style.borderRadius = "0"
                     if teks:
-                        teks.style.top = f"{(FOTO_TINGGI - FOTO_KELUAR) * 100:.1f}%"
+                        teks.style.position = "static"
+                        teks.style.top = "auto"
+                        teks.style.bottom = "auto"
+                        teks.style.left = "auto"
+                        teks.style.right = "auto"
+                        teks.style.width = "100%"
                         teks.style.height = "auto"
-                        teks.style.right = "0"
-                        teks.style.width = "auto"
-                        teks.style.justifyContent = "flex-start"
-                    # Badan kartu bergeser turun sebesar bagian foto yang
-                    # menonjol, supaya foto tidak terpotong wadah.
-                    badan.style.marginTop = f"{FOTO_KELUAR * th:.1f}px"
+                        teks.style.flex = "1 1 auto"
+                        teks.style.justifyContent = "center"
+
+            # Satu kolom: tinggi kartu = tinggi foto + tinggi teks. Foto diukur
+            # dari SISA ruang setelah teks, bukan dari persentase -- jadi kartu
+            # pas mengisi area dan tidak ada pita kosong di dalamnya.
+            #
+            # Teks diukur lebih dulu dengan foto dikempiskan ke 0px; teks itu
+            # statis, jadi tingginya = tinggi isinya, bukan tinggi kartu.
+            if not dua_kolom:
+                for el in baris.children:
+                    f0 = el.querySelector("[data-foto]")
+                    if f0:
+                        f0.style.height = "0px"
+                teks_maks = 0.0
+                for el in baris.children:
+                    t0 = el.querySelector("[data-teks]")
+                    if not t0:
+                        continue
+                    h0 = t0.getBoundingClientRect().height
+                    if h0 > teks_maks:
+                        teks_maks = h0
+                tinggi_foto = kw * FOTO_ASPEK
+                if avail > 0:
+                    tinggi_foto = avail - teks_maks
+                if tinggi_foto < kw * FOTO_ASPEK_MIN:
+                    tinggi_foto = kw * FOTO_ASPEK_MIN
+                if tinggi_foto > kw * FOTO_ASPEK_MAKS:
+                    tinggi_foto = kw * FOTO_ASPEK_MAKS
+                tinggi_isi = tinggi_foto + teks_maks
+                atas_isi = 0.0
+                if avail > tinggi_isi:
+                    # Foto sudah kena batas maksimum (layar sangat tinggi):
+                    # sisanya dibagi rata, bukan ditumpuk semua di bawah.
+                    atas_isi = (avail - tinggi_isi) / 2
+                for el in baris.children:
+                    f1 = el.querySelector("[data-foto]")
+                    if f1:
+                        f1.style.height = f"{tinggi_foto:.2f}px"
+                    el.style.height = f"{tinggi_isi:.2f}px"
+                    el.style.top = f"{atas_isi:.2f}px"
 
             st["kiri"] = kiri
             st["wadah"] = wadah
 
         def ukur():
             vh = window.innerHeight or 800
+            # Layar pendek (ponsel mendatar, jendela pipih): deskripsi section
+            # dilepas supaya kartu masih punya ruang. Tinggi header section
+            # ikut menyusut, dan `baris.clientHeight` baru dibaca setelah ini.
+            lede = stage.querySelector("[data-lede]")
+            if lede:
+                if vh < 620:
+                    lede.style.display = "none"
+                else:
+                    lede.style.display = "block"
             tinggi = vh - tinggi_header()
             # Stage setinggi viewport DIKURANGI header, dan ditempel di bawah
             # header (`top: header`), bukan di 0.
@@ -434,12 +517,19 @@ component ScrollCards(items=None, on_open=None):
             ):
                 # Judul section. Tingginya tetap (`shrink-0`) supaya kartu yang
                 # menyesuaikan, bukan judulnya.
-                div(className="shrink-0 pt-16 pb-0 px-6 max-w-[1200px] w-full mx-auto"):
-                    span(className="text-[10px] sm:text-[11px] font-mono tracking-[0.88px] uppercase text-[#a9583e] block mb-1.5"):
+                #
+                # Ukuran huruf disamakan dengan section lain (SectionHeading
+                # memakai 33-40px). Versi sebelumnya 22px/30px, jadi judulnya
+                # terbaca seperti label kecil di antara judul section yang lain.
+                div(className="shrink-0 pt-12 sm:pt-16 pb-0 px-6 max-w-[1200px] w-full mx-auto"):
+                    span(className="text-[11px] font-semibold font-mono tracking-[0.88px] uppercase text-[#a9583e] block mb-2.5"):
                         "// ARSIP & KREDENSIAL"
-                    h2(className="text-[22px] sm:text-[30px] font-semibold leading-[1.15] text-[#26251e]"):
+                    h2(className="text-[28px] sm:text-[34px] lg:text-[40px] font-semibold leading-[1.1] tracking-[-0.8px] text-[#26251e]"):
                         "Dokumentasi & Sertifikasi"
-                    p(className="text-[12px] sm:text-[14px] text-[#5a5852] leading-[1.45] mt-1 max-w-2xl"):
+                    p(
+                        className="text-[13px] sm:text-[15px] text-[#5a5852] leading-[1.5] mt-2 max-w-2xl",
+                        data_lede="1",
+                    ):
                         "Kredensial resmi, homelab, dan hasil oprek perangkat yang pernah saya kerjakan."
 
                 # Sisa tinggi setelah judul. `min-h-0` wajib: tanpa itu flex

@@ -16,7 +16,7 @@ default_items = [
 default_socials = [
     {"label": "GitHub", "link": "https://github.com/hanxthvy"},
     {"label": "Instagram", "link": "https://instagram.com/hanxthvy"},
-    {"label": "TikTok", "link": "https://www.tiktok.com/@homexihanzu"},
+    {"label": "TikTok", "link": "https://www.tiktok.com/@hanxthvy"},
     {"label": "Email", "link": "mailto:contact@hanz.dev"},
 ]
 

@@ -71,7 +71,7 @@ component Contact():
                         span(className="text-xs font-mono text-[#6c6a64] group-hover:text-[#a9583e] transition-colors"): "↗"
 
                     a(
-                        href="https://www.tiktok.com/@homexihanzu",
+                        href="https://www.tiktok.com/@hanxthvy",
                         target="_blank",
                         rel="noreferrer",
                         className="py-4 flex items-center justify-between group transition-colors",
@@ -79,7 +79,7 @@ component Contact():
                         div():
                             span(className="text-xs font-mono text-[#6c6a64] block mb-0.5"): "TikTok"
                             span(className="text-[15px] font-mono font-medium text-[#26251e] group-hover:text-[#a9583e] transition-colors"):
-                                "@homexihanzu"
+                                "@hanxthvy"
                         span(className="text-xs font-mono text-[#6c6a64] group-hover:text-[#a9583e] transition-colors"): "↗"
 
         footer(className="pt-12 border-t border-[#e6e5e0] flex flex-col sm:flex-row items-center justify-between text-[13px] font-mono text-[#6c6a64] gap-4 text-center sm:text-left"):
