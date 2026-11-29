@@ -213,42 +213,9 @@ component Navbar():
                         "// DEVELOPER"
 
                 div(className="flex items-center gap-3 sm:gap-6"):
-                    nav(className="hidden md:flex items-center gap-6 lg:gap-8"):
-                        a(
-                            href="#about",
-                            onClick=lambda e: scroll_to_target(e, "about"),
-                            className="text-[13px] font-mono text-[#5a5852] hover:text-[#26251e] transition-colors cursor-pointer",
-                        ):
-                            "About"
-                        a(
-                            href="#projects",
-                            onClick=lambda e: scroll_to_target(e, "projects"),
-                            className="text-[13px] font-mono text-[#5a5852] hover:text-[#26251e] transition-colors cursor-pointer",
-                        ):
-                            "Projects"
-                        a(
-                            href="#experience",
-                            onClick=lambda e: scroll_to_target(e, "experience"),
-                            className="text-[13px] font-mono text-[#5a5852] hover:text-[#26251e] transition-colors cursor-pointer",
-                        ):
-                            "Experience"
-                        a(
-                            href="#evidence",
-                            onClick=lambda e: scroll_to_target(e, "evidence"),
-                            className="text-[13px] font-mono text-[#5a5852] hover:text-[#26251e] transition-colors cursor-pointer",
-                        ):
-                            "Evidence"
-                        a(
-                            href="#contact",
-                            onClick=lambda e: scroll_to_target(e, "contact"),
-                            className="text-[13px] font-mono text-[#5a5852] hover:text-[#26251e] transition-colors cursor-pointer",
-                        ):
-                            "Contact"
-
-
                     button(
                         onClick=toggle_menu,
-                        className="md:hidden w-10 h-10 p-2 inline-flex flex-col justify-center items-center gap-[5px] bg-transparent hover:bg-black/5 active:bg-black/10 rounded-[6px] transition-colors cursor-pointer select-none relative z-50",
+                        className="w-10 h-10 p-2 inline-flex flex-col justify-center items-center gap-[5px] bg-transparent hover:bg-black/5 active:bg-black/10 rounded-[6px] transition-colors cursor-pointer select-none relative z-50",
                         aria_label="Toggle Menu",
                     ):
                         span(ref=bar1_ref, className="w-5 h-[1.8px] bg-[#26251e] rounded-full transition-transform origin-center")
@@ -257,7 +224,7 @@ component Navbar():
 
         div(
             ref=pre_container_ref,
-            className="md:hidden fixed top-0 right-0 bottom-0 pointer-events-none z-[60] w-full sm:w-[420px] h-full",
+            className="fixed top-0 right-0 bottom-0 pointer-events-none z-[60] w-full sm:w-[420px] h-full",
             aria_hidden=True,
         ):
             for c in trim_colors(prelayer_colors):
@@ -269,13 +236,13 @@ component Navbar():
 
         if is_open:
             div(
-                className="md:hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[55] transition-opacity cursor-pointer",
+                className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[55] transition-opacity cursor-pointer",
                 onClick=close_menu,
             )
 
         aside(
             ref=panel_ref,
-            className="sm-panel md:hidden fixed top-0 right-0 bottom-0 w-full sm:w-[420px] h-full bg-[#f7f7f4] border-l border-[#e6e5e0] flex flex-col justify-between p-8 sm:p-12 overflow-y-auto z-[65] shadow-2xl text-left",
+            className="sm-panel fixed top-0 right-0 bottom-0 w-full sm:w-[420px] h-full bg-[#f7f7f4] border-l border-[#e6e5e0] flex flex-col justify-between p-8 sm:p-12 overflow-y-auto z-[65] shadow-2xl text-left",
             aria_hidden=not is_open,
         ):
             div(className="flex items-center justify-between pb-8 border-b border-[#e6e5e0]"):
