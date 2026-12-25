@@ -1,0 +1,16 @@
+# [xihanzu-NR]
+# Section 05 Perangkat: 4 kolom daftar keahlian.
+component TechSection(tech_stack):
+    div(className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-12", data_reveal_stagger="1"):
+        for cat in tech_stack:
+            div(key=cat["category"], data_reveal="rise"):
+                span(className="block h-px w-8 bg-ink-faint"): ""
+                h3(className="mt-4 text-[1.15rem] font-medium leading-[1.25] tracking-[-0.01em] text-ink"):
+                    cat["category"]
+                ul(className="mt-4 border-t border-hairline"):
+                    for it in cat["items"]:
+                        li(
+                            key=it,
+                            className="py-2.5 border-b border-hairline text-[15px] leading-[1.5] text-body",
+                        ):
+                            it

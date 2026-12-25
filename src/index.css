@@ -4,95 +4,31 @@
 @tailwind utilities;
 
 @layer base {
-  /* ========================================================
-     CENTRALIZED DESIGN SYSTEM TOKENS
-     Ubah nilai di sini untuk mengubah tema di SELURUH website!
-     ======================================================== */
   :root {
-    --color-primary: #cc785c;
-    --color-primary-active: #a9583e;
-    --color-primary-disabled: #e6dfd8;
-    --color-ink: #141413;
-    --color-body: #3d3d3a;
-    --color-body-strong: #252523;
-    --color-muted: #6c6a64;
-    --color-muted-soft: #8e8b82;
-    --color-hairline: #e6dfd8;
-    --color-hairline-soft: #ebe6df;
-    --color-canvas: #faf9f5;
-    --color-surface-soft: #f5f0e8;
-    --color-surface-card: #ffffff;
-    --color-surface-cream-strong: #e8e0d2;
-    --grid-dot: #cfcdc4;
-  }
-
-  html.dark {
-    --color-primary: #cc785c;
-    --color-primary-active: #a9583e;
-    --color-primary-disabled: #3d3d3a;
-    --color-ink: #faf9f5;
-    --color-body: #a09d96;
-    --color-body-strong: #ebe6df;
-    --color-muted: #8e8b82;
-    --color-muted-soft: #6c6a64;
-    --color-hairline: #2e2b26;
-    --color-hairline-soft: #252320;
-    --color-canvas: #141413;
-    --color-surface-soft: #181715;
-    --color-surface-card: #1f1e1b;
-    --color-surface-cream-strong: #252320;
-    --grid-dot: rgba(255, 255, 255, 0.08);
-
-    background-color: var(--color-canvas) !important;
-    color: var(--color-ink) !important;
-    color-scheme: dark;
-  }
-
-  html.dark body,
-  html.dark #root {
-    background-color: var(--color-canvas) !important;
-    color: var(--color-ink) !important;
-  }
-
-  ::selection {
-    background-color: var(--color-primary);
-    color: #ffffff;
+    --color-primary: #b0614a;
+    --color-primary-active: #c97a5f;
+    --color-ink: #ffffff;
+    --color-ink-soft: #b9b9bb;
+    --color-body: #b9b9bb;
+    --color-muted: #8e8896;
+    --color-hairline: #302d38;
+    --color-hairline-soft: #282630;
+    --color-hairline-strong: #3b3440;
+    --color-canvas: #16171d;
+    --color-surface-soft: #181920;
+    --color-surface-card: #20212a;
+    --color-surface-raised: #1b1c24;
+    --color-stroke: #b0614a;
+    --accent-texture: radial-gradient(ellipse 110% 80% at 15% 0%, #e2896c 0%, transparent 62%),
+      radial-gradient(ellipse 80% 80% at 90% 25%, #a04a36 0%, transparent 68%),
+      linear-gradient(125deg, #2a1310 0%, #6a3427 45%, #1c0e0c 100%);
   }
 
   html {
     scroll-behavior: smooth;
     background-color: var(--color-canvas);
     color: var(--color-ink);
-  }
-
-  /* Teks tidak bisa diblokir atau disalin.
-     Situs ini portofolio personal: isinya bukan dokumentasi yang perlu dikutip,
-     dan seleksi yang menempel di mana-mana merusak tampilan saat orang
-     menggulir dengan drag. Input tetap bisa diseleksi supaya form tidak rusak. */
-  body {
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  input,
-  textarea,
-  [contenteditable],
-  pre,
-  code {
-    -webkit-user-select: text;
-    user-select: text;
-  }
-
-  /* Gambar tidak bisa diseret keluar halaman. */
-  img,
-  video {
-    -webkit-user-drag: none;
-    user-drag: none;
-  }
-
-  /* Penanda seleksi tetap ada supaya pemilihan teks lewat keyboard (mis. Ctrl+A
-     di kolom input) masih terlihat, bukan tidak kasatmata. */
-  ::selection {
-    background: rgba(204, 120, 92, 0.28);
+    color-scheme: dark;
   }
 
   body, #root {
@@ -113,357 +49,447 @@
     font-family: 'JetBrains Mono', monospace;
   }
 
-  /* Desktop: restore subtle custom scrollbar for usability */
+  ::selection {
+    background: rgba(204, 120, 92, 0.32);
+    color: #fff;
+  }
+
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  a, button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   @media (min-width: 769px) {
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: var(--color-canvas);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cfcdc4;
-      border-radius: 3px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--color-muted);
-    }
-
-    html.dark ::-webkit-scrollbar-track {
-      background: var(--color-canvas) !important;
-    }
-    html.dark ::-webkit-scrollbar-thumb {
-      background: var(--color-hairline) !important;
-    }
-    html.dark ::-webkit-scrollbar-thumb:hover {
-      background: #524f46 !important;
-    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--color-canvas); }
+    ::-webkit-scrollbar-thumb { background: var(--color-hairline); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #524f46; }
   }
 
-  /* Mobile: clean borderless scrollbar */
   @media (max-width: 768px) {
-    html, body {
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    ::-webkit-scrollbar {
-      display: none;
-      width: 0px;
-      height: 0px;
-    }
+    html, body { scrollbar-width: none; -ms-overflow-style: none; }
+    ::-webkit-scrollbar { display: none; width: 0; height: 0; }
   }
-
-  /* Smooth color transition animation for theme toggle */
-  html,
-  body,
-  #root,
-  header,
-  main,
-  footer,
-  section,
-  nav,
-  aside,
-  div,
-  p,
-  span,
-  h1,
-  h2,
-  h3,
-  a,
-  button {
-    transition-property: background-color, border-color, color, fill, stroke;
-    transition-duration: 400ms;
-    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-
-/* ========================================================
-   CENTRALIZED TOKEN ALIASES (Connects all components to tokens)
-   ======================================================== */
-.bg-primary,
-.bg-\[\#f54e00\],
-.bg-\[\#cc785c\] {
-  background-color: var(--color-primary) !important;
-}
-
-.text-primary,
-.text-\[\#f54e00\],
-.text-\[\#cc785c\] {
-  color: var(--color-primary) !important;
-}
-
-.border-primary,
-.border-\[\#f54e00\],
-.border-\[\#cc785c\] {
-  border-color: var(--color-primary) !important;
-}
-
-.hover\:bg-primary-active:hover,
-.hover\:bg-\[\#d04200\]:hover,
-.hover\:bg-\[\#a9583e\]:hover,
-.hover\:bg-\[\#f54e00\]:hover,
-.hover\:bg-\[\#cc785c\]:hover {
-  background-color: var(--color-primary-active) !important;
-}
-
-.hover\:text-primary:hover,
-.hover\:text-\[\#f54e00\]:hover,
-.hover\:text-\[\#cc785c\]:hover,
-.group-hover\:text-\[\#f54e00\],
-.group-hover\:text-\[\#cc785c\],
-.group-hover\/btn\:text-\[\#f54e00\],
-.group-hover\/btn\:text-\[\#cc785c\],
-.group-hover\/item\:text-\[\#f54e00\],
-.group-hover\/item\:text-\[\#cc785c\] {
-  color: var(--color-primary) !important;
-}
-
-.hover\:border-primary:hover,
-.hover\:border-\[\#f54e00\]:hover,
-.hover\:border-\[\#cc785c\]:hover,
-.group-hover\:border-\[\#f54e00\],
-.group-hover\:border-\[\#cc785c\] {
-  border-color: var(--color-primary) !important;
-}
-
-/* Global Dark Mode Palette Mappings */
-html.dark .bg-\[\#f7f7f4\] {
-  background-color: var(--color-canvas, #141413) !important;
-}
-
-html.dark .bg-\[\#f7f7f4\]\/95 {
-  background-color: rgba(20, 20, 19, 0.95) !important;
-}
-
-html.dark .bg-\[\#f7f7f4\]\/80 {
-  background-color: rgba(20, 20, 19, 0.8) !important;
-}
-
-html.dark .bg-white {
-  background-color: var(--color-surface-card) !important;
-}
-
-html.dark .bg-\[\#fafaf7\] {
-  background-color: var(--color-surface-soft) !important;
-}
-
-html.dark .bg-\[\#efeee8\] {
-  background-color: var(--color-surface-cream-strong) !important;
-}
-
-html.dark .text-\[\#26251e\] {
-  color: var(--color-ink) !important;
-}
-
-html.dark .text-\[\#5a5852\],
-html.dark .text-\[\#807d72\],
-html.dark .text-\[\#6c6a64\],
-html.dark .text-\[\#3d3d3a\] {
-  color: var(--color-body) !important;
-}
-
-/* Aksen sebagai teks: versi gelap butuh aksen yang lebih terang,
-   karena #a9583e hanya 3.65:1 di atas canvas gelap. */
-html.dark .text-\[\#a9583e\] {
-  color: var(--color-primary) !important;
-}
-
-html.dark .group:hover .group-hover\:text-\[\#a9583e\],
-html.dark .group-hover\:text-\[\#a9583e\] {
-  color: var(--color-primary) !important;
-}
-
-/* Panah di lingkaran kartu proyek.
-   Latar lingkarannya berubah jadi terang saat hover, tapi aturan
-   `html.dark .text-[#6c6a64]` di atas memaksa warnanya tetap abu-abu
-   dengan !important -- jadi panah terang di atas lingkaran terang. */
-html.dark .group:hover .group-hover\:text-\[\#141413\] {
-  color: #141413 !important;
-}
-
-html.dark .border-\[\#e6e5e0\],
-html.dark .divide-\[\#e6e5e0\] > :not([hidden]) ~ :not([hidden]),
-html.dark .border-\[\#cfcdc4\],
-html.dark .border-\[\#e6dfd8\] {
-  border-color: var(--color-hairline) !important;
-}
-
-html.dark .hover\:border-\[\#26251e\]:hover {
-  border-color: var(--color-ink) !important;
-}
-
-html.dark .hover\:text-\[\#26251e\]:hover {
-  color: #ffffff !important;
-}
-
-html.dark .hover\:bg-black\/5:hover,
-html.dark .hover\:bg-black\/\[0\.015\]:hover,
-html.dark .hover\:bg-\[\#26251e\]\/5:hover {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-}
-
-html.dark .shadow-sm {
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4) !important;
-}
-
-html.dark .shadow-md,
-html.dark .shadow-lg,
-html.dark .shadow-xl,
-html.dark .shadow-2xl {
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6) !important;
-}
-
-/* SVG Text Fill - dynamic per mode */
-svg text[stroke="none"],
-[data-fill-char],
-.fill-ink {
-  fill: var(--color-ink) !important;
-}
-
-html.dark svg text[stroke="none"],
-html.dark [data-fill-char],
-html.dark .fill-ink {
-  fill: var(--color-ink) !important;
 }
 
 @layer utilities {
-  .card-lift {
-    transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .card-lift:hover {
-    border-color: var(--color-ink);
-    transform: translateY(-3px) scale(1.005);
-  }
-
-  .perspective-container {
-    perspective: 1400px;
-    perspective-origin: center center;
+  /* Judul besar editorial */
+  .display-hero {
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    font-size: clamp(2.6rem, 8.6vw, 7.5rem);
   }
 
-  .scroll-3d-card {
-    transform-style: preserve-3d;
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out;
+  /* SplitText hero: tiap huruf naik + blur→tajam saat halaman dimuat. */
+  .split-char {
+    display: inline-block;
+    white-space: pre;
+    animation: split-in .85s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes split-in {
+    from { opacity: 0; transform: translate3d(0, .42em, 0); filter: blur(10px); }
+    to   { opacity: 1; transform: none; filter: none; }
   }
 
-  @keyframes pulse-subtle {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(1.2); }
+  .display-section {
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-size: clamp(1.9rem, 4.2vw, 3rem);
   }
 
-  .animate-pulse-subtle {
-    animation: pulse-subtle 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  .text-balance { text-wrap: balance; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .hairline { border-color: var(--color-hairline); }
+
+  /* Tombol — 38px, radius 8px, Inter 500. Tidak ada isian datar aksen;
+     tombol utama gelap dengan cincin bertekstur, sekunder garis rambut. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.375rem;
+    padding: 0 0.875rem;
+    border-radius: 8px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .btn-primary {
+    position: relative;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid transparent;
+    box-shadow: 0 0 0 1px rgba(176, 97, 74, 0.0);
+  }
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 11px;
+    padding: 3px;
+    background: var(--accent-texture);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: .9;
+    transition: opacity .2s ease;
+  }
+  .btn-primary > * { position: relative; z-index: 1; }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary:hover { background: #1b1c24; }
+  .btn-ghost {
+    border: 1px solid var(--color-hairline);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover { border-color: var(--color-hairline-strong); background: #1a1b22; }
+  .btn-white {
+    background: var(--color-ink);
+    color: var(--color-canvas);
+    border: 1px solid transparent;
+  }
+  .btn-white:hover { background: #ececf0; }
+
+  /* Tekstur aksen berbutir: satu-satunya tempat warna hadir. */
+  .accent-texture {
+    background-color: #5b2c22;
+    background-image:
+      radial-gradient(ellipse 110% 80% at 15% 0%, rgba(226, 137, 108, 0.85) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 80% at 90% 25%, rgba(160, 74, 54, 0.9) 0%, transparent 65%),
+      radial-gradient(ellipse 100% 90% at 50% 120%, rgba(36, 17, 13, 0.95) 0%, transparent 70%),
+      linear-gradient(125deg, #2a1310 0%, #6a3427 45%, #1c0e0c 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .accent-texture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    opacity: .55;
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, #000 30%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, #000 30%, transparent 85%);
+  }
+
+  /* Kartu: radius 8px, garis rambut, tanpa bayangan di halaman gelap. */
+  .card {
+    position: relative;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-hairline);
+    border-radius: 8px;
+    transition: border-color .25s ease, background-color .25s ease;
+  }
+  .card:hover {
+    border-color: var(--color-hairline-strong);
+    background: #1e1f27;
+  }
+
+  /* Sel bergaris rambut dengan tanda silang kecil di persilangan. */
+  .rule-cell { position: relative; }
+  .rule-cell::before,
+  .rule-cell::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--color-hairline), var(--color-hairline)) center / 7px 1px no-repeat,
+      linear-gradient(var(--color-hairline), var(--color-hairline)) center / 1px 7px no-repeat;
+    opacity: .8;
+  }
+  .rule-cell::before { top: -4px; left: -4px; }
+  .rule-cell::after { top: -4px; right: -4px; }
+
+  /* Marquee */
+  /* Marquee digerakkan JS (velocity gulir), jadi tanpa animasi CSS. */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    transform: translate3d(var(--mx, 0px), 0, 0) skewX(var(--mw, 0deg));
+    will-change: transform;
+  }
+  /* Tanpa JS / reduced motion: jatuh ke loop CSS biasa. */
+  .marquee:not(.is-velocity) .marquee-track {
+    animation: marquee 38s linear infinite;
+  }
+  .marquee:not(.is-velocity):hover .marquee-track { animation-play-state: paused; }
+  /* Grain halus di seluruh halaman — satu-satunya tekstur "kamera" di poster. */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none;
+    opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
   }
 }
 
 /* ========================================================
-   REVEAL ON ENTER VIEWPORT
-   Hanya transform + opacity, jadi dikerjakan compositor dan
-   nol biaya JS per frame. IntersectionObserver hanya menambah
-   satu kelas lalu berhenti mengamati elemen itu.
+   REVEAL SAAT MASUK VIEWPORT
+   Hanya transform + opacity. Kelas .reveal-pending dipasang
+   oleh engine; tanpa JS konten tetap terlihat.
    ======================================================== */
-/* Kelas .reveal-pending dipasang oleh revealEngine HANYA pada elemen yang
-   benar-benar sudah masuk daftar pantau. Elemen yang tidak terpantau tetap
-   terlihat, jadi tidak mungkin ada konten tersembunyi permanen. */
 .reveal-pending {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 26px, 0);
   transition:
-    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+    opacity .8s cubic-bezier(.16,1,.3,1),
+    transform .8s cubic-bezier(.16,1,.3,1);
+}
+.reveal-pending[data-reveal="fade"] { transform: none; }
+.reveal-pending[data-reveal="left"] { transform: translate3d(-28px, 0, 0); }
+.reveal-pending[data-reveal="scale"] { transform: translate3d(0, 18px, 0) scale(.97); }
+.reveal-pending.is-revealed { opacity: 1; transform: none; }
+
+/* stagger sederhana untuk anak-anak [data-reveal-stagger] */
+[data-reveal-stagger] > [data-reveal]:nth-child(1) { transition-delay: 0ms; }
+[data-reveal-stagger] > [data-reveal]:nth-child(2) { transition-delay: 80ms; }
+[data-reveal-stagger] > [data-reveal]:nth-child(3) { transition-delay: 160ms; }
+[data-reveal-stagger] > [data-reveal]:nth-child(4) { transition-delay: 240ms; }
+[data-reveal-stagger] > [data-reveal]:nth-child(5) { transition-delay: 320ms; }
+[data-reveal-stagger] > [data-reveal]:nth-child(6) { transition-delay: 400ms; }
+
+/* ========================================================
+   1. SCROLL PIN + HORIZONTAL TRANSFORM
+   Desktop: section setinggi (100vh + jarak track) di-pin,
+   track digeser horizontal lewat --hx (px) dari engine.
+   Mobile: jatuh jadi daftar vertikal biasa.
+   ======================================================== */
+[data-hscroll] { position: relative; }
+[data-hscroll].is-pinned {
+  height: auto; /* diisi engine: 100vh + lebar track */
+}
+[data-hscroll].is-pinned > .hscroll-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+[data-hscroll].is-pinned .hscroll-track {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1.25rem;
+  padding: 0 clamp(20px, 4vw, 56px);
+  transform: translate3d(var(--hx, 0px), 0, 0);
+  will-change: transform;
+}
+[data-hscroll]:not(.is-pinned) .hscroll-track {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
 }
 
-.reveal-pending[data-reveal="fade"] {
-  transform: none;
+/* ========================================================
+   2. SCROLL STACKING
+   Kartu-kartu sticky menumpuk; saat kartu berikutnya menutupi,
+   kartu di belakang mengecil dan meredup (--s dari engine: 0..1).
+   ======================================================== */
+[data-stack] .stack-card {
+  position: sticky;
+  top: calc(84px + var(--i, 0) * 18px);
+  transform: scale(calc(1 - var(--s, 0) * 0.055));
+  transform-origin: 50% 0%;
+  filter: brightness(calc(1 - var(--s, 0) * 0.32));
+  transition: filter .2s linear;
+  will-change: transform;
 }
 
-.reveal-pending[data-reveal="left"] {
-  transform: translate3d(-26px, 0, 0);
+/* ========================================================
+   3. SCROLL SWAP
+   Section di-pin; panel kiri/kanan berganti sesuai --sp (0..1).
+   Panel aktif diberi [data-active]. Mobile: semua panel tampil.
+   ======================================================== */
+[data-swap] { position: relative; }
+[data-swap] .swap-pin {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
 }
-
-.reveal-pending[data-reveal="scale"] {
-  transform: translate3d(0, 14px, 0) scale(0.985);
+[data-swap] .swap-panel {
+  transition: opacity .45s cubic-bezier(.16,1,.3,1), transform .45s cubic-bezier(.16,1,.3,1);
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  pointer-events: none;
 }
-
-.reveal-pending.is-revealed {
+[data-swap] .swap-panel[data-active] {
   opacity: 1;
   transform: none;
+  pointer-events: auto;
+}
+[data-swap] .swap-progress {
+  transform-origin: left center;
+  transform: scaleX(calc(var(--sp, 0) * 1));
+}
+[data-swap] .swap-layers { position: relative; }
+[data-swap] .swap-layers > .swap-panel {
+  position: absolute;
+  inset: 0;
 }
 
-/* Jeda bertingkat untuk kartu yang tampil berderet: murni CSS, tanpa JS,
-   jadi kartu-kartunya muncul berurutan dan bukan serentak. */
-.reveal-pending[data-reveal="scale"]:nth-child(2) { transition-delay: 70ms; }
-.reveal-pending[data-reveal="scale"]:nth-child(3) { transition-delay: 140ms; }
-.reveal-pending[data-reveal="scale"]:nth-child(4) { transition-delay: 210ms; }
-.reveal-pending[data-reveal="scale"]:nth-child(5) { transition-delay: 280ms; }
-.reveal-pending[data-reveal="scale"]:nth-child(6) { transition-delay: 350ms; }
+@media (min-width: 900px) {
+  [data-swap] { min-height: 280vh; }
+}
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal-pending {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
+@media (max-width: 899px) {
+  [data-swap] .swap-pin { position: static; min-height: 0; }
+  [data-swap] .swap-layers { display: flex; flex-direction: column; gap: 2.5rem; }
+  [data-swap] .swap-layers > .swap-panel { position: static; }
+  [data-swap] .swap-panel { opacity: 1; transform: none; pointer-events: auto; }
+}
+
+/* ========================================================
+   4. SCROLL EXPAND
+   Bingkai mulai sempit lalu melebar penuh mengikuti --ep (0..1).
+   ======================================================== */
+[data-expand] { position: relative; }
+[data-expand] .expand-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+[data-expand] .expand-frame {
+  width: calc(46vw + var(--ep, 0) * 54vw);
+  max-width: 100vw;
+  height: calc(52vh + var(--ep, 0) * 48vh);
+  max-height: 100vh;
+  border-radius: calc(28px - var(--ep, 0) * 28px);
+  overflow: hidden;
+  position: relative;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-hairline);
+  will-change: width, height;
+}
+[data-expand] .expand-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(calc(1.12 - var(--ep, 0) * 0.12));
+  will-change: transform;
+}
+[data-expand] .expand-caption {
+  opacity: calc(var(--ep, 0) * 1.6 - 0.35);
+}
+
+@media (min-width: 900px) {
+  [data-expand] { height: 240vh; }
+  [data-expand] .expand-frame { width: calc(min(46vw, 560px) + var(--ep, 0) * (100vw - min(46vw, 560px))); }
+}
+
+@media (max-width: 899px) {
+  [data-expand] .expand-pin { position: static; height: auto; padding: 4rem 20px; }
+  [data-expand] .expand-frame {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
   }
+  [data-expand] .expand-caption { opacity: 1; }
 }
-
 
 /* ========================================================
-   POLA TITIK HERO
-   Pengganti shader WebGL. Dua radial-gradient: satu untuk
-   titiknya, satu lagi memudarkan tepi supaya polanya tidak
-   berhenti mendadak di batas layar. Nol JavaScript, nol
-   canvas, dan seluruhnya dikerjakan compositor.
+   5. PARALLAX
+   Gambar di dalam bingkai overflow-hidden; engine menggeser
+   translate3d Y (persen) berdasarkan posisi bingkai di viewport.
    ======================================================== */
-.hero-dots {
-  background-image:
-    radial-gradient(circle at center, rgba(204, 120, 92, 0.55) 1.1px, transparent 1.2px),
-    radial-gradient(ellipse 70% 60% at 50% 45%, #faf9f5 0%, rgba(250, 249, 245, 0) 70%);
-  background-size: 22px 22px, 100% 100%;
-  background-position: center, center;
-  /* Tepi memudar tanpa mask supaya tidak butuh paint tambahan. */
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 30%, transparent 78%);
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 30%, transparent 78%);
+[data-parallax-frame] {
+  overflow: hidden;
+  position: relative;
+}
+[data-parallax-frame] img,
+[data-parallax] {
+  will-change: transform;
+}
+[data-parallax-frame] img {
+  height: 118%;
+  margin-top: -9%;
+  object-fit: cover;
 }
 
-@media (min-width: 640px) {
-  .hero-dots { background-size: 26px 26px, 100% 100%; }
+/* ========================================================
+   HALAMAN LAIN
+   ======================================================== */
+.story-link {
+  transition: background-color .3s ease;
+}
+.story-link:hover {
+  background: #1e1f27;
 }
 
-html.dark .hero-dots {
-  background-image:
-    radial-gradient(circle at center, rgba(204, 120, 92, 0.45) 1.1px, transparent 1.2px),
-    radial-gradient(ellipse 70% 60% at 50% 45%, var(--color-canvas) 0%, rgba(20, 20, 19, 0) 70%);
+.project-slide {
+  width: min(78vw, 760px);
+  flex: 0 0 auto;
+  /* Hanya kartu terakhir yang mendekati tepi kanan; beri ruang agar tidak menabrak viewport. */
+}
+@media (max-width: 899px) {
+  .project-slide { width: 100%; }
+}
+
+/* Layar sempit: kartu stack duduk lebih rapat */
+@media (max-width: 640px) {
+  [data-stack] .stack-card { top: calc(72px + var(--i, 0) * 10px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-dots { transition: none !important; }
-}
-
-/* ========================================================
-   STAGGERED MENU — jaring pengaman tanpa JS
-   Posisi dan animasi sepenuhnya milik GSAP (lihat
-   staggeredMenuEngine.hys, port dari React Bits StaggeredMenu).
-   Yang tersisa di sini hanya satu hal: kalau JS tidak jalan, panel
-   dan tirai tidak boleh menutupi halaman. Opacity, bukan transform,
-   supaya GSAP bisa mengambil alih dari nol tanpa menjumlahkan nilai.
-   ======================================================== */
-.sm-panel,
-.sm-prelayer {
-  opacity: 0;
-}
-
-/* ========================================================
-   CIRCLE SWEEP — transisi antar section
-   Animasi dijalankan GSAP (lihat CircleSweep.hyx), bukan CSS keyframes.
-   Alasannya dicatat di vault Obsidian, "Limitasi HydraScript": properti
-   CSS bertanda hubung di objek `style` JSX tidak tertulis, jadi keyframes
-   yang membaca variabel dari sana bergerak nol piksel.
-
-   Yang tersisa di sini hanya keadaan awal. Tanpa JS, lingkaran tidak
-   boleh menutupi halaman.
-   ======================================================== */
-.circle-sweep {
-  transform: scale(0);
-  opacity: 0;
+  html { scroll-behavior: auto; }
+  .reveal-pending { opacity: 1 !important; transform: none !important; transition: none !important; }
+  [data-hscroll].is-pinned { height: auto !important; }
+  [data-hscroll].is-pinned > .hscroll-pin { position: static; height: auto; }
+  [data-hscroll].is-pinned .hscroll-track { transform: none !important; display: grid; grid-template-columns: 1fr; }
+  [data-stack] .stack-card { position: static; transform: none !important; filter: none !important; }
+  [data-swap] { min-height: 0 !important; }
+  [data-swap] .swap-pin { position: static; min-height: 0; }
+  [data-swap] .swap-panel { opacity: 1 !important; transform: none !important; pointer-events: auto; }
+  [data-expand] { height: auto !important; }
+  [data-expand] .expand-pin { position: static; height: auto; padding: 4rem 20px; }
+  [data-expand] .expand-frame { width: 100%; height: auto; aspect-ratio: 16/10; border-radius: 18px; }
+  [data-parallax] { transform: none !important; }
+  .marquee-track { animation: none; transform: none; }
+  .grain::after { display: none; }
+  .split-char { animation: none; opacity: 1; transform: none; filter: none; }
 }

@@ -1,0 +1,70 @@
+# [xihanzu-NR]
+# Section 03 Pengalaman, dengan scroll swap:
+# di desktop, daftar pengalaman di-pin dan panel detail berganti mengikuti
+# posisi gulir (--sp dari motion.hys). Di mobile jatuh jadi akordeon biasa.
+from "react" import useState
+from "./ExperienceList.hyx" import ExperienceList
+
+def clamp01(v):
+    return Math.max(0, Math.min(1, v))
+
+component ExperienceSwap(experiences):
+    n = len(experiences)
+    if n == 0:
+        return div()
+
+    # Mobile/fallback: judul + akordeon (satu item terbuka).
+    div(className="lg:hidden"):
+        div(className="mb-10", data_reveal="rise"):
+            p(className="eyebrow"):
+                "03 / Pengalaman"
+            h2(className="display-section mt-3 text-ink"):
+                "Pengalaman kerja"
+            p(className="mt-4 text-[16px] font-normal leading-[1.7] text-body"):
+                "Saya pernah bekerja di lini produksi Panasonic dan mengembangkan beberapa proyek sistem secara mandiri."
+        ExperienceList(experiences=experiences)
+
+    # Desktop: section di-pin, panel detail berganti.
+    div(data_swap="1", className="hidden lg:block"):
+        div(className="swap-pin"):
+            div(className="w-full max-w-[1209px] mx-auto px-9 grid grid-cols-12 gap-12 items-center"):
+                div(className="col-span-4"):
+                    p(className="eyebrow"):
+                        "03 / Pengalaman"
+                    h2(className="display-section mt-3 text-ink"):
+                        "Pengalaman kerja"
+                    p(className="mt-5 max-w-[34ch] text-[15.5px] font-normal leading-[1.65] text-body"):
+                        "Saya pernah bekerja di lini produksi Panasonic dan mengembangkan beberapa proyek sistem secara mandiri."
+                    div(className="mt-8 flex flex-col gap-2"):
+                        for i in range(n):
+                            p(
+                                key=experiences[i]["role"],
+                                className="font-mono text-[12px] uppercase tracking-[0.14em] text-ink-faint flex items-baseline gap-3",
+                            ):
+                                span(className="text-ink-muted"):
+                                    f"0{i + 1}"
+                                span(className="line-clamp-1"):
+                                    experiences[i]["period"]
+                    div(className="mt-8 h-px bg-hairline overflow-hidden"):
+                        div(className="swap-progress h-full bg-ink"): ""
+
+                div(className="col-span-8 swap-layers min-h-[340px]"):
+                    for i in range(n):
+                        div(
+                            key=experiences[i]["role"],
+                            data_swap_panel="1",
+                            className="swap-panel",
+                        ):
+                            p(className="font-mono text-[12px] uppercase tracking-[0.3px] text-ink-muted"):
+                                experiences[i]["period"]
+                            h3(className="mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)] font-medium leading-[1.15] tracking-[-0.015em] text-ink"):
+                                experiences[i]["role"]
+                            p(className="mt-2 font-mono text-[13px] text-ink-faint"):
+                                experiences[i]["organization"]
+                            p(className="mt-5 max-w-[58ch] text-[16px] font-normal leading-[1.7] text-body"):
+                                experiences[i]["focus"]
+                            ul(className="mt-5 space-y-2.5"):
+                                for line in experiences[i]["impact"]:
+                                    li(key=line, className="flex gap-3 text-[14px] font-normal leading-[1.65] text-muted"):
+                                        span(className="text-ink-faint select-none"): "—"
+                                        span(): line

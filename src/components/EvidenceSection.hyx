@@ -1,0 +1,112 @@
+# [xihanzu-NR]
+# Section "Bukti": scroll expand (gambar melebar), scroll stacking (kartu
+# menumpuk), parallax gambar di dalam bingkai, dan daftar sertifikat.
+from "./EvidenceStack.hyx" import EvidenceStack
+
+def pick_featured(artifacts):
+    for a in artifacts:
+        if a["image"]:
+            return a
+    return None
+
+def pick_others(artifacts, featured):
+    out = []
+    fid = featured["id"] if featured else ""
+    for a in artifacts:
+        if a["image"] and a["id"] != fid:
+            out.append(a)
+    return out
+
+def pick_sources(artifacts):
+    out = []
+    for a in artifacts:
+        if a["image"]:
+            out.append(a)
+    return out
+
+component ExpandHero(art):
+    div(className="expand-pin"):
+        div(className="expand-frame"):
+            img(
+                src=art["image"],
+                alt=art["title"],
+                decoding="async",
+            )
+            div(className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"): ""
+            div(className="expand-caption absolute left-5 sm:left-8 bottom-5 sm:bottom-8 right-5 sm:right-8"):
+                p(className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/70"):
+                    f"{art['category']} / {art['date']}"
+                h3(className="mt-2 max-w-[26ch] text-[clamp(1.25rem,2.6vw,2rem)] font-normal leading-[1.15] tracking-[-0.015em] text-white"):
+                    art["title"]
+                p(className="mt-2 max-w-[52ch] text-[15px] font-normal leading-[1.65] text-white/75"):
+                    art["description"]
+
+component ParallaxTile(art):
+    div(
+        data_parallax_frame="1",
+        className="relative h-36 sm:h-44 rounded-[8px] overflow-hidden border border-hairline card",
+        data_reveal="fade",
+    ):
+        img(
+            src=art["image"],
+            alt="",
+            aria_hidden=True,
+            loading="lazy",
+            decoding="async",
+            data_parallax="22",
+            className="absolute inset-0 w-full h-[130%] -top-[15%] object-cover opacity-35",
+        )
+        div(className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/70 to-transparent"): ""
+        div(className="relative h-full flex flex-col justify-end p-5"):
+            p(className="font-mono text-[11px] uppercase tracking-[0.3px] text-ink-muted"):
+                art["category"]
+            p(className="mt-1 text-[15px] leading-[1.4] text-ink line-clamp-2"):
+                art["metrics"]
+
+component CredRow(c):
+    a(
+        href=c["url"],
+        target="_blank",
+        rel="noreferrer",
+        className="group grid grid-cols-12 gap-x-4 gap-y-1 items-baseline border-b border-hairline py-5 hover:bg-white/[0.02] transition-colors",
+    ):
+        span(className="col-span-2 sm:col-span-1 font-mono text-[12px] text-ink-faint"):
+            c["year"]
+        div(className="col-span-10 sm:col-span-7"):
+            span(className="block text-[16px] font-medium leading-[1.45] text-ink group-hover:text-ink/70 transition-colors"):
+                c["name"]
+            span(className="block mt-0.5 text-[14px] font-normal leading-[1.5] text-muted"):
+                c["issuer"]
+        span(className="col-span-12 sm:col-span-4 font-mono text-[11px] text-ink-faint sm:text-right"):
+            c["id"]
+
+component EvidenceSection(artifacts, credentials):
+    featured = pick_featured(artifacts)
+    others = pick_others(artifacts, featured)
+    sources = pick_sources(artifacts)
+
+    div():
+        # --- scroll expand ---
+        if featured:
+            div(data_expand="1", className="relative -mx-5 sm:-mx-9 mt-4"):
+                ExpandHero(art=featured)
+
+        # --- scroll stacking ---
+        if len(others) > 0:
+            div(className="mt-24 sm:mt-32"):
+                p(className="eyebrow mb-6"):
+                    "Dokumentasi lain"
+                EvidenceStack(artifacts=others)
+
+        # --- parallax strip ---
+        div(className="mt-24 sm:mt-32 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6"):
+            for a in sources:
+                ParallaxTile(key=a["id"], art=a)
+
+        # --- sertifikat ---
+        div(className="mt-24 sm:mt-32"):
+            p(className="eyebrow"):
+                "Sertifikat & kredensial"
+            div(className="mt-5 border-t border-hairline"):
+                for c in credentials:
+                    CredRow(key=c["id"], c=c)

@@ -7,8 +7,8 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Reyhan Akhtar Afriansyah | Systems &amp; Software Engineer</title>
-    <meta name="description" content="Portfolio of Reyhan Akhtar Afriansyah. Creator of HydraScript (native Rust compiler), edge AI distillation, and Linux infrastructure." />
+    <title>Reyhan Akhtar Afriansyah — port kernel, compiler, server</title>
+    <meta name="description" content="Portofolio Reyhan Akhtar Afriansyah: port mainline Linux ke itel RS4, compiler HydraScript di Rust, server Proxmox VE, dan perakitan PCB audio." />
     <meta name="author" content="Reyhan Akhtar Afriansyah" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://hanxthvy.my.id/" />
@@ -16,8 +16,8 @@
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://hanxthvy.my.id/" />
-    <meta property="og:title" content="Reyhan Akhtar Afriansyah | Systems &amp; Software Engineer" />
-    <meta property="og:description" content="Personal portfolio of Reyhan Akhtar Afriansyah. Creator of HydraScript, edge AI distillation, and Linux infrastructure." />
+    <meta property="og:title" content="Reyhan Akhtar Afriansyah — port kernel, compiler, server" />
+    <meta property="og:description" content="Port kernel, compiler Rust, dan server yang menyala di kamar." />
     <meta property="og:image" content="https://hanxthvy.my.id/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -27,8 +27,8 @@
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://hanxthvy.my.id/" />
-    <meta name="twitter:title" content="Reyhan Akhtar Afriansyah | Systems &amp; Software Engineer" />
-    <meta name="twitter:description" content="Personal portfolio of Reyhan Akhtar Afriansyah. Creator of HydraScript, edge AI distillation, and Linux infrastructure." />
+    <meta name="twitter:title" content="Reyhan Akhtar Afriansyah — port kernel, compiler, server" />
+    <meta name="twitter:description" content="Port kernel, compiler Rust, dan server yang menyala di kamar." />
     <meta name="twitter:image" content="https://hanxthvy.my.id/og-image.png" />
 
     <!-- Structured Data (JSON-LD) -->
@@ -55,7 +55,7 @@
         "url": "https://hanxthvy.my.id/",
         "image": "https://hanxthvy.my.id/og-image.png",
         "jobTitle": "Systems & Software Engineer",
-        "description": "Developer specializing in compiler tooling (HydraScript), local AI distillation, and Linux infrastructure.",
+        "description": "Developer asal Kroya: port mainline Linux ke itel RS4, compiler HydraScript di Rust, server Proxmox VE, perakitan PCB audio.",
         "email": "mailto:contact@hanz.dev",
         "sameAs": [
           "https://github.com/hanxthvy",
@@ -144,109 +144,26 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 </style>
-    <script>
-      (function() {
-        try {
-          var t = localStorage.getItem("theme");
-          if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-            document.documentElement.classList.add("dark");
-          } else {
-            document.documentElement.classList.remove("dark");
-          }
-        } catch (_) {}
-      })();
-    </script>
-    <!--
-      SPLASH DI SHELL, BUKAN DI REACT.
-
-      Sebelumnya splash dipasang setelah hydration, jadi selama beberapa ratus
-      milidetik halaman asli sudah tampil dan splash muncul belakangan. Untuk
-      lapisan yang memang menutupi seluruh layar, itu terbaca sebagai kedipan:
-      isi halaman sempat terlihat, lalu tertutup, lalu terbuka lagi.
-
-      Sekarang panelnya ditulis langsung di HTML, jadi ia ada di first paint.
-
-      Risiko yang dulu membuat ini dihindari: kalau JS gagal, splash menutup
-      halaman selamanya. Di sini risiko itu ditutup tanpa menyerah pada JS --
-      tiap panel punya animation `boot-bail` yang berjalan SENDIRI pada detik
-      ke-4. Animasi CSS tidak butuh JS, jadi halaman tetap terbuka walau bundle
-      gagal dimuat. JS hanya mempercepat: ia menambah `.is-ready` begitu font
-      dan seluruh aset selesai, dan animasi CSS yang tertunda tidak pernah
-      sempat berjalan karena panelnya sudah pergi lebih dulu.
-    -->
-    <style>
-      /* Kontainer TIDAK diberi latar. Kalau ia berwarna, panel yang bergeser
-         ke atas hanya membuka jalan ke oranye yang sama, dan hasilnya blok
-         warna yang tidak pernah hilang. Yang berwarna hanya panelnya. */
-      #boot-splash {
-        position: fixed; inset: 0; z-index: 9999;
-        display: flex; overflow: hidden; pointer-events: none;
-        background: transparent;
-      }
-
-      /* Panel BERJEJER, satu per kolom -- seperti aslinya. Jumlahnya
-         menyesuaikan lebar layar: 5 di ponsel, 4 di desktop, dan tiap panel
-         berangkat dengan jeda sendiri sehingga terlihat seperti tirai yang
-         dibuka satu per satu, bukan satu balok yang naik.
-
-         Cara gerak yang benar: tiap panel digeser sejauh TINGGI KONTAINER
-         (`translateY(-100vh)`), bukan sejauh tingginya sendiri. Dengan
-         `translateY(-100%)`, persennya dihitung dari tinggi panel itu --
-         dan karena tingginya memang setinggi layar, hasilnya cuma bergeser
-         satu tinggi layar tapi dari posisi yang sudah menempel di atas.
-
-         Lebih tepat lagi: `calc(-100% - 2px)` memberi kelebihan 2px supaya
-         tidak ada sisa garis di tepi bawah akibat pembulatan subpiksel. */
-      .boot-panel {
-        flex: 1 1 0; min-width: 0;
-        background: #cc785c;
-        transform: translateY(0);
-        transition: transform 850ms cubic-bezier(.53, 0, .14, 1);
-      }
-      .boot-panel:nth-child(2) { transition-delay: 200ms; }
-      .boot-panel:nth-child(3) { transition-delay: 400ms; }
-      .boot-panel:nth-child(4) { transition-delay: 600ms; }
-
-      #boot-splash.is-ready .boot-panel { transform: translateY(-102%); }
-      #boot-bail:active ~ #boot-splash .boot-panel { transform: translateY(-102%); }
-
-      /* Ponsel: 4 panel. Desktop: 5 -- layar lebar perlu satu lapisan lagi
-         supaya tirai tetap terlihat sebagai beberapa bilah, bukan blok lebar. */
-      .boot-panel:nth-child(5) { transition-delay: 800ms; }
-      @media (max-width: 767px) {
-        .boot-panel:nth-child(5) { display: none; }
-      }
-
-      /* Yang minta gerak dikurangi tidak perlu splash sama sekali. */
-      @media (prefers-reduced-motion: reduce) {
-        #boot-splash { display: none; }
-      }
+    <!-- Dua muka tambahan untuk konsep 2026: Inter 300 (display) dan Space Grotesk 400 (label, tombol). -->
+    <style id="font-face-extra">
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/inter-latin-300.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-400.woff2') format('woff2');
+}
     </style>
   </head>
-  <body class="bg-[#f7f7f4] text-[#26251e] antialiased selection:bg-[#cc785c] selection:text-white font-sans">
-    <!--
-      Jaring pengaman tanpa JS. Tombol ini tidak "muncul" untuk dilihat --
-      lebarnya 1px dan transparan. Fungsinya: kalau bundle gagal dimuat,
-      `is-ready` tidak pernah dipasang, dan splash akan menutupi halaman
-      selamanya. Tombol yang benar-benar ditekan lewat `:active` adalah satu-
-      satunya cara CSS murni mengubah keadaan elemen LAIN.
+  <body class="bg-[#16171d] text-[#ffffff] antialiased font-sans">
 
-      Diletakkan DI DALAM splash dan menutupi seluruh layar, karena yang perlu
-      ditekan adalah splash itu sendiri.
-
-      Kenapa bukan `animation` di panel: animasi CSS mengalahkan deklarasi
-      transform biasa, jadi panel akan terkunci sampai animasinya jalan --
-      itu bug yang sudah terjadi di sini.
-    -->
-    <input type="button" id="boot-bail" aria-hidden="true" tabindex="-1" value="">
-
-    <div id="boot-splash" aria-hidden="true">
-      <div class="boot-panel"></div>
-      <div class="boot-panel"></div>
-      <div class="boot-panel"></div>
-      <div class="boot-panel"></div>
-      <div class="boot-panel"></div>
-    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.hyx"></script>
   </body>

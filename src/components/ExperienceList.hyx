@@ -1,0 +1,45 @@
+# [xihanzu-NR]
+# Section 03 Pengalaman: daftar akordeon dengan garis rambut.
+from "react" import useState
+
+component ExperienceItem(exp, default_open=False):
+    is_open, set_is_open = useState(default_open)
+    icon = "−" if is_open else "+"
+
+    div(className="border-t border-hairline last:border-b"):
+        button(
+            type="button",
+            onClick=lambda: set_is_open(not is_open),
+            aria_expanded=is_open,
+            className="w-full text-left flex items-start justify-between gap-6 py-6 min-h-[76px] cursor-pointer group",
+        ):
+            div(className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-8"):
+                span(className="font-mono text-[11.5px] tracking-[0.12em] uppercase text-ink-faint sm:w-36 shrink-0"):
+                    exp["period"]
+                span(className="text-[clamp(1.05rem,1.6vw,1.25rem)] font-medium leading-[1.4] tracking-[0.005em] text-ink group-hover:text-ink/70 transition-colors"):
+                    exp["role"]
+            span(
+                className="text-[22px] font-normal leading-none text-ink-faint w-6 text-right shrink-0 transition-transform duration-300"
+                + (" rotate-180" if is_open else "")
+            ):
+                icon
+        if is_open:
+            div(className="pb-8 sm:pl-[12rem] max-w-[860px]"):
+                p(className="font-mono text-[12px] uppercase tracking-[0.3px] text-ink-muted"):
+                    exp["organization"]
+                p(className="mt-3 text-[16px] font-normal leading-[1.65] text-body"):
+                    exp["focus"]
+                ul(className="mt-4 space-y-2.5"):
+                    for line in exp["impact"]:
+                        li(key=line, className="flex gap-3 text-[14px] font-normal leading-[1.65] text-muted"):
+                            span(className="text-ink-faint select-none"): "—"
+                            span(): line
+
+component ExperienceList(experiences):
+    div(className="mt-2"):
+        for i in range(len(experiences)):
+            ExperienceItem(
+                key=experiences[i]["role"],
+                exp=experiences[i],
+                default_open=(i == 0),
+            )

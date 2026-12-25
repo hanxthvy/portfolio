@@ -1,0 +1,161 @@
+# [xihanzu-NR]
+# Halaman utama. Semua gerak gulir ada di utils/motion.hys:
+#   - pin + horizontal transform  → ProjectDeck (data-hscroll)
+#   - stacking                    → EvidenceStack (data-stack)
+#   - swap                        → ExperienceSwap (data-swap)
+#   - expand                      → EvidenceSection (data-expand)
+#   - transform + parallax        → HeroSection, ParallaxTile
+from "react" import useEffect, useRef
+from "./SiteHeader.hyx" import SiteHeader
+from "./HeroSection.hyx" import HeroSection
+from "./ProfileSection.hyx" import ProfileSection
+from "./ProjectDeck.hyx" import ProjectDeck
+from "./ExperienceSwap.hyx" import ExperienceSwap
+from "./EvidenceSection.hyx" import EvidenceSection
+from "./TechSection.hyx" import TechSection
+from "./ContactFooter.hyx" import ContactFooter
+from "../utils/motion.hys" import init_motion
+from "../data/portfolioData" import profile, stats, tech_stack, experiences, credentials, artifacts
+
+projects_data = [
+    {
+        "num": "01",
+        "id": "itel-rs4-linux",
+        "title": "Mainline Linux on the itel RS4",
+        "category": "C / Linux kernel",
+        "status": "Open source",
+        "description": "Port Linux mainline ke itel RS4 (MediaTek Helio G99 Ultimate, MT6789): board DTS, driver panel, touch FT8057S, audio, WiFi CONNSYS, dan tooling boot image. Void Linux boot native dari UFS dan menjalankan sway, tanpa Android.",
+        "url": "https://github.com/hanxthvy/itel-rs4-linux",
+    },
+    {
+        "num": "02",
+        "id": "swara",
+        "title": "Swara",
+        "category": "Rust / desktop",
+        "status": "Open source",
+        "description": "Pemutar musik YouTube Music native berbasis Rust: satu binary, tanpa Chromium, webview, atau server lokal. Lirik sinkron dari LRCLIB, MPRIS dua arah, dan warna yang mengikuti sampul lagu.",
+        "url": "https://github.com/hanxthvy/swara",
+    },
+    {
+        "num": "03",
+        "id": "hydrascript",
+        "title": "HydraScript Compiler & Meta-Framework",
+        "category": "Rust / compiler",
+        "status": "Open source",
+        "description": "Compiler mandiri berbasis Rust yang mentranspilasi sintaks Pythonic menjadi komponen React (.hyx) dan modul backend Node.js (.hys) dalam ~1ms tanpa runtime overhead. Tersedia di npm.",
+        "url": "https://github.com/hanxthvy/hydrascript",
+    },
+    {
+        "num": "04",
+        "id": "hydra-llm",
+        "title": "HydraScript LLM",
+        "category": "AI / Python",
+        "status": "Open source",
+        "description": "Model hasil fine-tuning Qwen3-0.6B khusus untuk menghasilkan kode HydraScript yang valid secara compiler. Dilatih dari 6.965 contoh kode terverifikasi dan dioptimasi ke GGUF Q8_0 untuk CPU.",
+        "url": "https://github.com/hanxthvy/hydrascript-llm",
+    },
+    {
+        "num": "05",
+        "id": "hanzu-studio",
+        "title": "Hanzu Studio",
+        "category": "TypeScript / web",
+        "status": "Open source",
+        "description": "Situs layanan jasa pembuatan website satu halaman, React + TypeScript + Vite. Semua teks, harga, dan kontak dipisah di satu berkas konten supaya gampang diganti.",
+        "url": "https://github.com/hanxthvy/hanzu-studio",
+    },
+    {
+        "num": "06",
+        "id": "penyiram-tanaman",
+        "title": "Penyiram Tanaman Otomatis",
+        "category": "C++ / Arduino",
+        "status": "Open source",
+        "description": "Alat penyiram tanaman otomatis dengan Arduino dan sensor kelembaban tanah. Proyek elektronika saya saat di SMK Teknik Audio Video.",
+        "url": "https://github.com/hanxthvy/Penyiram-Tanaman-Otomatis",
+    },
+    {
+        "num": "07",
+        "id": "hydra-portfolio",
+        "title": "Personal Portfolio",
+        "category": "Web / HydraScript",
+        "status": "Open source",
+        "description": "Situs yang sedang Anda baca ini, ditulis dengan HydraScript: komponen di .hyx, data di .hys, dikompilasi di memori tanpa konfigurasi eksternal.",
+        "url": "https://github.com/hanxthvy/portfolio",
+    },
+    {
+        "num": "08",
+        "id": "vy-host-client",
+        "title": "VyHost, Hosting Panel & Store",
+        "category": "Hosting / billing",
+        "status": "Closed source",
+        "description": "Panel hosting produksi berbasis Pterodactyl: store paket dengan pembayaran QRIS, auto-binding subdomain, bot WhatsApp, egg AI, dan reverse proxy terpusat dengan mitigasi DDoS.",
+        "url": "https://client.vy-host.my.id",
+    },
+]
+
+facts = [
+    {"k": "Pendidikan", "v": profile["school"]},
+    {"k": "Jurusan", "v": "Teknik Audio Video (TAV)"},
+    {"k": "Usia", "v": f"{profile['age']} tahun"},
+    {"k": "OS harian", "v": profile["dailyOS"]},
+    {"k": "Lokasi", "v": "Kroya, Jawa Tengah"},
+    {"k": "Status", "v": profile["status"]},
+]
+
+component SectionHead(num, label, title, lede="", align="left"):
+    div(className="mb-12 sm:mb-16 max-w-[720px]" + (" mx-auto text-center" if align == "center" else ""), data_reveal="rise"):
+        p(className="eyebrow"):
+            f"{num} / {label}"
+        h2(className="display-section mt-3 text-ink"):
+            title
+        if lede:
+            p(className="mt-4 text-[16px] leading-[1.75] text-body"):
+                lede
+
+component Dossier():
+    root_ref = useRef(None)
+
+    def motion_setup():
+        return init_motion(root_ref.current)
+
+    useEffect(motion_setup, [])
+
+    div(ref=root_ref, className="relative min-h-screen bg-canvas text-ink font-sans antialiased overflow-x-clip grain"):
+        SiteHeader()
+
+        main():
+            HeroSection()
+
+            section(id="profil", className="mx-auto w-full max-w-[1209px] px-5 sm:px-9 pt-24 sm:pt-32"):
+                SectionHead(
+                    num="01",
+                    label="Tentang",
+                    title="Profil",
+                    lede="Halo, saya Reyhan. Port mainline Linux ke itel RS4, menulis compiler HydraScript di Rust, dan mengurus server sendiri.",
+                )
+                ProfileSection(profile=profile, facts=facts, stats=stats)
+
+            section(id="karya", className="relative pt-24 sm:pt-32"):
+                ProjectDeck(projects=projects_data)
+
+            section(id="pengalaman", className="mx-auto w-full max-w-[1209px] px-5 sm:px-9 pt-24 sm:pt-32"):
+                ExperienceSwap(experiences=experiences)
+
+            section(id="bukti", className="mx-auto w-full max-w-[1209px] px-5 sm:px-9 pt-24 sm:pt-32"):
+                SectionHead(
+                    num="04",
+                    label="Bukti",
+                    title="Dokumentasi",
+                    lede="Foto dan sertifikat yang bisa Anda periksa sendiri, dari sertifikat PKL sampai telemetry server.",
+                )
+                EvidenceSection(artifacts=artifacts, credentials=credentials)
+
+            section(id="perangkat", className="mx-auto w-full max-w-[1209px] px-5 sm:px-9 pt-24 sm:pt-32"):
+                SectionHead(
+                    num="05",
+                    label="Perangkat",
+                    title="Perangkat yang saya pakai",
+                    lede="Bahasa, tool, dan perangkat keras yang saya gunakan sehari-hari.",
+                )
+                TechSection(tech_stack=tech_stack)
+
+        ContactFooter()

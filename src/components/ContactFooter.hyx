@@ -1,0 +1,100 @@
+# [xihanzu-NR]
+# Section 06 Kontak + footer. CTA besar, tautan sosial, kolom footer.
+from "../data/portfolioData" import profile
+
+socials = [
+    {"label": "GitHub", "href": "https://github.com/hanxthvy"},
+    {"label": "Instagram", "href": "https://instagram.com/hanxthvy"},
+    {"label": "TikTok", "href": "https://www.tiktok.com/@hanxthvy"},
+]
+
+footer_cols = [
+    {
+        "label": "Navigasi",
+        "items": [
+            {"name": "Profil", "href": "#profil"},
+            {"name": "Karya", "href": "#karya"},
+            {"name": "Pengalaman", "href": "#pengalaman"},
+            {"name": "Bukti", "href": "#bukti"},
+            {"name": "Perangkat", "href": "#perangkat"},
+        ],
+    },
+    {
+        "label": "Proyek",
+        "items": [
+            {"name": "HydraScript", "href": "https://github.com/hanxthvy/hydrascript"},
+            {"name": "HydraScript LLM", "href": "https://github.com/hanxthvy/hydrascript-llm"},
+            {"name": "VyHost", "href": "https://client.vy-host.my.id"},
+        ],
+    },
+    {
+        "label": "Tautan",
+        "items": [
+            {"name": "GitHub", "href": "https://github.com/hanxthvy"},
+            {"name": "Instagram", "href": "https://instagram.com/hanxthvy"},
+            {"name": "TikTok", "href": "https://www.tiktok.com/@hanxthvy"},
+        ],
+    },
+]
+
+component ContactFooter():
+    div():
+        section(id="kontak", className="relative border-t border-hairline overflow-hidden accent-texture"):
+            div(className="relative mx-auto max-w-[1209px] px-5 sm:px-9 py-24 sm:py-32 text-center"):
+                p(className="eyebrow text-white/70"):
+                    "06 / Kontak"
+                h2(className="mx-auto mt-5 max-w-[22ch] text-balance display-section text-white"):
+                    "Terbuka untuk magang, kolaborasi, dan proyek perangkat lunak."
+                p(className="mx-auto mt-5 max-w-[48ch] text-[16px] font-normal leading-[1.7] text-white/80"):
+                    "Cara tercepat menghubungi saya lewat email atau WhatsApp. Saya biasanya membalas dalam satu hari kerja."
+
+                div(className="mt-10 flex flex-wrap justify-center gap-3"):
+                    a(href=f"mailto:{profile['email']}", className="btn btn-white h-11 px-6 text-[15px]"):
+                        profile["email"]
+                        span(): "↗"
+                    a(
+                        href=profile["whatsapp"],
+                        target="_blank",
+                        rel="noreferrer",
+                        className="btn h-11 px-6 text-[15px] border border-white/25 bg-black/25 text-white hover:bg-black/40",
+                    ):
+                        "WhatsApp"
+
+                div(className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3 font-mono text-[12.5px] text-white/80"):
+                    for s in socials:
+                        a(
+                            key=s["label"],
+                            href=s["href"],
+                            target="_blank",
+                            rel="noreferrer",
+                            className="hover:text-white transition-colors inline-flex items-center gap-1",
+                        ):
+                            s["label"]
+                            span(className="text-white/60 text-[10px]"): "↗"
+
+        footer(className="border-t border-hairline bg-canvas overflow-hidden"):
+            div(className="mx-auto max-w-[1209px] px-5 sm:px-9 pt-16"):
+                div(className="grid grid-cols-2 md:grid-cols-4 gap-8"):
+                    div(className="col-span-2 md:col-span-1"):
+                        p(className="eyebrow"):
+                            "Reyhan Akhtar Afriansyah"
+                        p(className="mt-4 text-[15px] leading-[1.7] text-ink-muted"):
+                            "Developer asal Kroya, Jawa Tengah. Kernel Linux, compiler Rust, dan infrastruktur server."
+                    for col in footer_cols:
+                        div(key=col["label"], className="border-l border-hairline pl-5"):
+                            p(className="eyebrow"):
+                                col["label"]
+                            ul(className="mt-4 space-y-3"):
+                                for it in col["items"]:
+                                    li(key=it["name"]):
+                                        a(
+                                            href=it["href"],
+                                            className="text-[16px] leading-[1.4] text-ink hover:text-ink/70 transition-colors",
+                                        ):
+                                            it["name"]
+
+                div(
+                    className="mt-12 border-t border-hairline py-6 flex flex-wrap justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint"
+                ):
+                    span(): "© 2026 Reyhan Akhtar Afriansyah"
+                    span(): "Ditulis dengan HydraScript · Void Linux"

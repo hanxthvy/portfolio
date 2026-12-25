@@ -1,0 +1,134 @@
+# [xihanzu-NR]
+# Adegan three.js untuk hero: awan titik yang berubah bentuk dari bola
+# (keadaan awal) menjadi bidang gelombang saat halaman digulir. Perubahan
+# bentuk itu adalah transisi antar-adegan; warnanya ikut bergeser dari tulang
+# ke biru pengirim.
+from "three" import Scene, PerspectiveCamera, WebGLRenderer, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial, AdditiveBlending
+
+
+def _reduced():
+    try:
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    except:
+        return False
+
+
+export def init_scene3d(canvas):
+    if _reduced():
+        return lambda: None
+
+    N = 1100
+
+    # Titik-titik awal (bola fibonacci) dan titik tujuan (bidang gelombang).
+    A = []
+    B = []
+    for i in range(N):
+        t = (i + 0.5) / N
+        phi = Math.acos(1 - 2 * t)
+        theta = Math.PI * (1 + Math.sqrt(5)) * i
+        r = 2.15
+        A.append(r * Math.sin(phi) * Math.cos(theta))
+        A.append(r * Math.cos(phi) * 0.82)
+        A.append(r * Math.sin(phi) * Math.sin(theta))
+
+        u = i / (N - 1)
+        x = (u - 0.5) * 8.6
+        z = Math.sin(u * Math.PI * 6) * 0.9 + Math.cos(u * 13.0) * 0.4
+        y = Math.sin(x * 1.15) * 0.5 + 0.35
+        B.append(x)
+        B.append(y)
+        B.append(z)
+
+    renderer = None
+    try:
+        renderer = new WebGLRenderer({"canvas": canvas, "alpha": True, "antialias": True})
+    except:
+        # Tanpa WebGL (mis. browser tanpa GPU): hero tetap tampil tanpa kanvas.
+        return lambda: None
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio or 1, 2))
+
+    scene = new Scene()
+    camera = new PerspectiveCamera(55, 1, 0.1, 100)
+    camera.position.z = 5.6
+
+    arr = A[:]
+    geom = new BufferGeometry()
+    attr = new Float32BufferAttribute(arr, 3)
+    geom.setAttribute("position", attr)
+    mat = new PointsMaterial({"color": 0xe9ebdf, "size": 0.032, "transparent": True, "opacity": 0.48, "sizeAttenuation": True, "blending": AdditiveBlending, "depthWrite": False})
+    pts = new Points(geom, mat)
+    scene.add(pts)
+
+    state = {"p": 0.0, "tx": 0.0, "ty": 0.0, "mx": 0.0, "my": 0.0, "raf": 0, "t": 0.0, "on": True}
+
+    def resize():
+        w = canvas.clientWidth or 1
+        h = canvas.clientHeight or 1
+        renderer.setSize(w, h, False)
+        camera.aspect = w / h
+        camera.updateProjectionMatrix()
+
+    def on_pointer(e):
+        r = canvas.getBoundingClientRect()
+        if r.width <= 0:
+            return
+        state["tx"] = ((e.clientX - r.left) / r.width - 0.5) * 2
+        state["ty"] = ((e.clientY - r.top) / r.height - 0.5) * 2
+
+    def progress():
+        # Latar ini tetap di tempat sepanjang halaman; transisi bentuknya
+        # mengikuti posisi gulir dari atas sampai kaki halaman.
+        total = document.documentElement.scrollHeight - window.innerHeight
+        if total <= 0:
+            return 0
+        return Math.min(Math.max(window.scrollY / total, 0), 1)
+
+    def frame():
+        if not state["on"]:
+            return
+        state["t"] = state["t"] + 0.016
+        state["p"] = state["p"] + (progress() - state["p"]) * 0.075
+        state["mx"] = state["mx"] + (state["tx"] - state["mx"]) * 0.05
+        state["my"] = state["my"] + (state["ty"] - state["my"]) * 0.05
+
+        p = state["p"]
+        buf = attr.array
+        for i in range(N):
+            k = i * 3
+            buf[k] = A[k] + (B[k] - A[k]) * p
+            buf[k + 1] = A[k + 1] + (B[k + 1] - A[k + 1]) * p
+            buf[k + 2] = A[k + 2] + (B[k + 2] - A[k + 2]) * p
+        attr.needsUpdate = True
+
+        pts.rotation.y = state["t"] * 0.055 + state["mx"] * 0.3 + p * 0.55
+        pts.rotation.x = 0.12 + state["my"] * 0.16 - p * 0.2
+
+        # Tulang (0.913, 0.921, 0.874) menuju biru pengirim (0.318, 0.553, 0.824).
+        m = p * 0.7
+        mat.color.setRGB(0.913 + (0.318 - 0.913) * m, 0.921 + (0.553 - 0.921) * m, 0.874 + (0.824 - 0.874) * m)
+        mat.opacity = 0.55 * (1 - p * 0.3)
+
+        camera.position.x = state["mx"] * 0.4
+        camera.position.y = -state["my"] * 0.28
+        camera.lookAt(0, 0, 0)
+
+        renderer.render(scene, camera)
+        state["raf"] = window.requestAnimationFrame(frame)
+
+    resize()
+    window.addEventListener("resize", resize)
+    window.addEventListener("pointermove", on_pointer)
+    state["raf"] = window.requestAnimationFrame(frame)
+
+    def bersih():
+        state["on"] = False
+        window.cancelAnimationFrame(state["raf"])
+        window.removeEventListener("resize", resize)
+        window.removeEventListener("pointermove", on_pointer)
+        try:
+            geom.dispose()
+            mat.dispose()
+            renderer.dispose()
+        except:
+            pass
+    return bersih

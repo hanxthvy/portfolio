@@ -1,0 +1,126 @@
+# [xihanzu-NR]
+# Kartu proyek + panel detail. Saat kartu diklik, panel detail tumbuh dari
+# posisi kartu (rect kartu → rect panel) memakai GSAP, jadi elemen yang sama
+# terasa berpindah, bukan sekadar modal muncul.
+from "react" import useState, useEffect, useRef, useLayoutEffect
+from "gsap" import gsap
+
+# useLayoutEffect di klien (ukur rect sebelum cat), useEffect saat SSG (tidak ada window).
+def _pick_layout():
+    try:
+        if window and window.document:
+            return useLayoutEffect
+    except:
+        pass
+    return useEffect
+
+
+_LAYOUT = _pick_layout()
+
+
+component ProjectCard(prj):
+    is_open, set_is_open = useState(False)
+    rect_ref = useRef(None)
+    panel_ref = useRef(None)
+    back_ref = useRef(None)
+
+    def handle_click(e):
+        r = e.currentTarget.getBoundingClientRect()
+        rect_ref.current = {"left": r.left, "top": r.top, "width": r.width, "height": r.height}
+        e.preventDefault()
+        set_is_open(True)
+
+    def handle_close():
+        set_is_open(False)
+
+    def esc_effect():
+        def on_key(e):
+            if e.key == "Escape":
+                set_is_open(False)
+        window.addEventListener("keydown", on_key)
+        return lambda: window.removeEventListener("keydown", on_key)
+
+    useEffect(esc_effect, [])
+
+    def lock_effect():
+        if is_open:
+            document.body.style.overflow = "hidden"
+        else:
+            document.body.style.overflow = ""
+        return lambda: None
+
+    useEffect(lock_effect, [is_open])
+
+    def reveal():
+        if not is_open:
+            return
+        el = panel_ref.current
+        r0 = rect_ref.current
+        if not el or not r0:
+            return
+        r1 = el.getBoundingClientRect()
+        if r1.width <= 0:
+            return
+        gsap.fromTo(
+            el,
+            {
+                "x": r0["left"] - r1.left,
+                "y": r0["top"] - r1.top,
+                "scaleX": r0["width"] / r1.width,
+                "scaleY": r0["height"] / r1.height,
+                "transformOrigin": "top left",
+                "opacity": 0.5,
+            },
+            {"x": 0, "y": 0, "scaleX": 1, "scaleY": 1, "opacity": 1, "duration": 0.55, "ease": "power3.inOut", "clearProps": "transform"},
+        )
+        if back_ref.current:
+            gsap.fromTo(back_ref.current, {"opacity": 0}, {"opacity": 1, "duration": 0.35, "ease": "power1.out"})
+
+    _LAYOUT(reveal, [is_open])
+
+    div(className="contents"):
+        a(
+            href=prj["url"],
+            target="_blank",
+            rel="noreferrer",
+            onClick=handle_click,
+            data_reveal="scale",
+            className="story-link group bg-surface-raised p-8 sm:p-10 min-h-[280px] border-r border-b border-hairline flex flex-col transition-colors",
+        ):
+            div(className="flex items-start justify-between gap-4"):
+                span(className="font-label text-[12px] uppercase tracking-[0.12px] text-ink-faint"):
+                    prj["category"]
+                span(className="font-label text-[12px] uppercase tracking-[0.12px] text-ink-faint text-right"):
+                    prj["status"]
+            h3(className="mt-8 text-[22.46px] font-normal leading-[1.2] tracking-[-0.01em] text-ink"):
+                prj["title"]
+            p(className="mt-3 max-w-[46ch] text-[15px] font-normal leading-[1.5] text-body"):
+                prj["description"]
+            div(className="mt-auto pt-8 flex items-center justify-between"):
+                span(className="dotted-link font-label text-[13.23px] text-ink"):
+                    "Buka proyek"
+                span(className="font-label text-[16px] text-ink opacity-0 group-hover:opacity-100 transition-opacity"):
+                    "↗"
+
+        if is_open:
+            div(className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-3 sm:p-8"):
+                div(ref=back_ref, onClick=handle_close, className="absolute inset-0 bg-[#0a0a0a]/85")
+                div(ref=panel_ref, className="relative w-full max-w-[680px] max-h-[86vh] overflow-y-auto bg-surface-raised border border-hairline-strong rounded-[16px] p-7 sm:p-10"):
+                    div(className="flex items-start justify-between gap-6"):
+                        p(className="font-label text-[12px] uppercase tracking-[0.12px] text-ink-faint"):
+                            f"{prj['category']} / {prj['status']}"
+                        button(
+                            type="button",
+                            onClick=handle_close,
+                            className="h-10 w-10 shrink-0 rounded-full border border-outline text-ink text-[16px] leading-none hover:border-ink transition-colors cursor-pointer",
+                        ):
+                            "×"
+                    h3(className="mt-6 text-[clamp(1.6rem,3vw,2.1rem)] font-normal leading-[1.08] tracking-[-0.02em] text-ink"):
+                        prj["title"]
+                    p(className="mt-4 text-[16px] font-normal leading-[1.6] text-body"):
+                        prj["description"]
+                    div(className="mt-8 flex flex-wrap items-center gap-3"):
+                        a(href=prj["url"], target="_blank", rel="noreferrer", className="inline-flex h-12 items-center rounded-full bg-primary px-6 text-[14px] font-label text-on-primary hover:bg-primary-active transition-colors"):
+                            "Buka di GitHub"
+                        span(className="font-label text-[12px] uppercase tracking-[0.12px] text-ink-faint"):
+                            "Esc untuk menutup"

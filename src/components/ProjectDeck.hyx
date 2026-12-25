@@ -1,0 +1,100 @@
+# [xihanzu-NR]
+# Section "Proyek": scroll pin + horizontal transform di desktop.
+# Track horizontal digeser mengikuti gulir (--hx dari motion.hys), section
+# tetap menempel selama track lewat. Di mobile jatuh jadi daftar vertikal.
+# Setiap kartu punya panel detail yang terbuka dengan transisi.
+from "react" import useState, useEffect, useRef
+from "./ProjectSlide.hyx" import ProjectSlide
+
+component ProjectDeck(projects):
+    active, set_active = useState(None)
+
+    def esc_effect():
+        def on_key(e):
+            if e.key == "Escape":
+                set_active(None)
+        window.addEventListener("keydown", on_key)
+        return lambda: window.removeEventListener("keydown", on_key)
+
+    useEffect(esc_effect, [])
+
+    def lock_effect():
+        if active:
+            document.body.style.overflow = "hidden"
+        else:
+            document.body.style.overflow = ""
+        return lambda: None
+
+    useEffect(lock_effect, [active])
+
+    # Fokus pindah ke tombol tutup saat panel terbuka; dikembalikan saat ditutup.
+    close_ref = useRef(None)
+
+    def focus_effect():
+        if active and close_ref.current:
+            close_ref.current.focus()
+        return lambda: None
+
+    useEffect(focus_effect, [active])
+
+    div(className="relative"):
+        div(data_hscroll="1", className="relative"):
+            div(className="hscroll-pin"):
+                div(className="w-full flex flex-col justify-center gap-8 sm:gap-10 py-10 sm:py-0"):
+                    div(className="mx-auto w-full max-w-[1209px] px-5 sm:px-9 flex items-end justify-between gap-6 shrink-0"):
+                        div():
+                            p(className="eyebrow text-ink-muted"): "02 / Karya"
+                            h2(className="display-section mt-3 text-ink"): "Proyek yang saya kerjakan"
+                        p(className="hidden md:block max-w-[34ch] text-[15px] font-normal leading-[1.6] text-muted text-right"):
+                            "Delapan proyek, dari port kernel sampai panel hosting. Geser untuk menjelajah."
+
+                    div(data_hscroll_track="1", className="hscroll-track"):
+                        for i in range(len(projects)):
+                            ProjectSlide(key=projects[i]["id"], prj=projects[i], index=i, on_open=lambda p: set_active(p))
+
+                    div(className="mx-auto w-full max-w-[1209px] px-5 sm:px-9 hidden lg:flex items-center gap-4 shrink-0"):
+                        div(className="h-px flex-1 bg-hairline"): ""
+                        span(className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-faint"):
+                            "Scroll →"
+                        div(className="h-px flex-1 bg-hairline"): ""
+
+        if active:
+            div(
+                role="dialog",
+                aria_modal="true",
+                aria_label=active["title"],
+                className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-3 sm:p-8",
+            ):
+                div(
+                    onClick=lambda: set_active(None),
+                    className="absolute inset-0 bg-[#0a0a0a]/80 backdrop-blur-sm",
+                ): ""
+                div(
+                    className="relative w-full max-w-[720px] max-h-[86vh] overflow-y-auto bg-surface-card border border-hairline rounded-[8px] p-7 sm:p-10"
+                ):
+                    div(className="flex items-start justify-between gap-6"):
+                        p(className="eyebrow text-ink-muted"):
+                            f"{active['category']} / {active['status']}"
+                        button(
+                            ref=close_ref,
+                            type="button",
+                            onClick=lambda: set_active(None),
+                            aria_label="Tutup detail proyek",
+                            className="h-10 w-10 shrink-0 rounded-[8px] border border-hairline text-ink text-[18px] leading-none hover:border-ink transition-colors cursor-pointer",
+                        ):
+                            "×"
+                    h3(className="mt-6 text-[clamp(1.7rem,3.2vw,2.3rem)] font-medium leading-[1.08] tracking-[-0.02em] text-ink"):
+                        active["title"]
+                    p(className="mt-4 text-[16px] font-normal leading-[1.7] text-body"):
+                        active["description"]
+                    div(className="mt-8 flex flex-wrap items-center gap-3"):
+                        a(
+                            href=active["url"],
+                            target="_blank",
+                            rel="noreferrer",
+                            className="btn btn-primary",
+                        ):
+                            "Buka proyek"
+                            span(): "↗"
+                        span(className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-faint"):
+                            "Esc untuk menutup"

@@ -1,0 +1,178 @@
+# [xihanzu-NR]
+# Header + menu mobile. Header menyusut saat digulir, dan bilah progres
+# gulir di bawahnya ditulis langsung ke style (tanpa render ulang).
+from "react" import useState, useEffect, useRef
+from "../utils/scrollEngine.hys" import on_scroll
+from "../data/portfolioData" import profile
+
+nav_items = [
+    {"label": "Profil", "href": "#profil"},
+    {"label": "Karya", "href": "#karya"},
+    {"label": "Pengalaman", "href": "#pengalaman"},
+    {"label": "Bukti", "href": "#bukti"},
+    {"label": "Perangkat", "href": "#perangkat"},
+]
+
+component SiteHeader():
+    scrolled, set_scrolled = useState(False)
+    open, set_open = useState(False)
+    bar_ref = useRef(None)
+    scrolled_ref = useRef(False)
+
+    def work_effect():
+        def handle(frame):
+            p = frame["progress"]
+            if bar_ref.current:
+                bar_ref.current.style.transform = f"scaleX({p:.4f})"
+            want = frame["y"] > 24
+            if want != scrolled_ref.current:
+                Object.assign(scrolled_ref, {"current": want})
+                set_scrolled(want)
+        return on_scroll(handle)
+
+    useEffect(work_effect, [])
+
+    def lock_effect():
+        document.body.style.overflow = "hidden" if open else ""
+        return lambda: None
+
+    useEffect(lock_effect, [open])
+
+    # Tutup menu dengan Escape dan saat layar melebar ke desktop.
+    def key_effect():
+        def on_key(e):
+            if e.key == "Escape":
+                set_open(False)
+        def on_resize():
+            try:
+                if window.matchMedia("(min-width: 1024px)").matches:
+                    set_open(False)
+            except:
+                pass
+        window.addEventListener("keydown", on_key)
+        window.addEventListener("resize", on_resize)
+        return lambda: (window.removeEventListener("keydown", on_key), window.removeEventListener("resize", on_resize))
+
+    useEffect(key_effect, [])
+
+    def go(e, href):
+        if e and e.preventDefault:
+            e.preventDefault()
+        set_open(False)
+        target = document.querySelector(href)
+        if target:
+            target.scrollIntoView({"behavior": "smooth"})
+
+    header(
+        className="sticky top-0 z-50 border-b border-hairline bg-canvas/90 backdrop-blur-xl transition-colors duration-300",
+    ):
+        div(
+            className="mx-auto max-w-[1209px] px-5 sm:px-9 grid grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-5 transition-[height] duration-300 "
+            + ("h-16" if scrolled else "h-[81px]"),
+        ):
+            a(href="#top", onClick=lambda e: go(e, "#top"), className="font-label text-[15px] tracking-[-0.01em] text-ink whitespace-nowrap"):
+                "Reyhan Akhtar"
+            nav(className="hidden lg:flex items-center justify-center gap-7 font-label text-[13.5px] leading-[1.2] text-muted"):
+                for item in nav_items:
+                    a(
+                        key=item["label"],
+                        href=item["href"],
+                        onClick=lambda e, h=item["href"]: go(e, h),
+                        className="hover:text-ink transition-colors",
+                    ):
+                        item["label"]
+            div(className="flex items-center gap-2 justify-self-end"):
+                a(
+                    href="https://github.com/hanxthvy",
+                    target="_blank",
+                    rel="noreferrer",
+                    className="hidden sm:inline-flex h-[38px] items-center px-3 rounded-[8px] text-[14px] font-medium text-ink hover:bg-white/5 transition-colors",
+                ):
+                    "GitHub"
+                a(
+                    href=f"mailto:{profile['email']}",
+                    className="hidden sm:inline-flex h-[38px] items-center px-3.5 rounded-[8px] border border-hairline text-[14px] font-medium text-ink hover:border-hairline-strong transition-colors",
+                ):
+                    "Email"
+                a(
+                    href="#kontak",
+                    onClick=lambda e: go(e, "#kontak"),
+                    className="hidden sm:inline-flex h-[38px] items-center px-3.5 rounded-[8px] border border-hairline-strong bg-[#1b1c24] text-[14px] font-medium text-ink hover:border-ink transition-colors",
+                ):
+                    "Kontak"
+                button(
+                    type="button",
+                    onClick=lambda: set_open(not open),
+                    aria_label="Buka menu navigasi",
+                    aria_expanded=open,
+                    className="lg:hidden inline-flex h-[38px] w-[38px] items-center justify-center rounded-[8px] border border-hairline text-ink hover:border-hairline-strong transition-colors cursor-pointer",
+                ):
+                    span(className="relative block w-4 h-3"):
+                        span(
+                            className="absolute left-0 right-0 h-px bg-current transition-transform duration-300 "
+                            + ("top-1/2 rotate-45" if open else "top-0")
+                        ): ""
+                        span(
+                            className="absolute left-0 right-0 top-1/2 h-px bg-current transition-opacity duration-200 "
+                            + ("opacity-0" if open else "opacity-100")
+                        ): ""
+                        span(
+                            className="absolute left-0 right-0 h-px bg-current transition-transform duration-300 "
+                            + ("top-1/2 -rotate-45" if open else "bottom-0")
+                        ): ""
+
+        # Bilah progres gulir: transform scaleX, bukan width (tanpa layout).
+        div(className="absolute left-0 right-0 bottom-0 h-[2px] bg-transparent overflow-hidden"):
+            div(
+                ref=bar_ref,
+                className="h-full w-full bg-ink/80 origin-left will-change-transform",
+                style={"transform": "scaleX(0)"},
+            ): ""
+
+    # Laci menu mobile
+    div():
+      if open:
+        div(
+            onClick=lambda: set_open(False),
+            className="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm lg:hidden",
+        ): ""
+        aside(
+              className="fixed top-0 right-0 bottom-0 z-[60] w-[min(88vw,380px)] bg-surface-soft border-l border-hairline flex flex-col p-7 sm:p-9 overflow-y-auto lg:hidden",
+              aria_label="Menu navigasi",
+          ):
+              div(className="flex items-center justify-between pb-6 border-b border-hairline"):
+                  span(className="eyebrow"): "Navigasi"
+                  button(
+                      type="button",
+                      onClick=lambda: set_open(False),
+                      className="font-mono text-[12px] text-muted hover:text-ink transition-colors cursor-pointer",
+                  ):
+                      "[TUTUP]"
+              ul(className="flex flex-col gap-1 my-auto py-8 list-none"):
+                  for item in nav_items:
+                      li(key=item["label"]):
+                          a(
+                              href=item["href"],
+                              onClick=lambda e, h=item["href"]: go(e, h),
+                              className="group flex items-baseline justify-between py-3 text-[1.6rem] font-medium leading-[1.2] tracking-[-0.02em] text-ink hover:text-ink/70 transition-colors",
+                          ):
+                              span(): item["label"]
+                              span(className="font-mono text-[11px] text-ink-muted group-hover:text-ink transition-colors"):
+                                  "↗"
+              div(className="pt-6 border-t border-hairline space-y-4"):
+                  a(href=f"mailto:{profile['email']}", className="block text-[15px] font-normal text-ink hover:text-ink/70 transition-colors"):
+                      profile["email"]
+                  div(className="flex flex-wrap gap-4 font-mono text-[12px] text-muted"):
+                      for s in [
+                          {"label": "GitHub", "href": "https://github.com/hanxthvy"},
+                          {"label": "Instagram", "href": "https://instagram.com/hanxthvy"},
+                          {"label": "TikTok", "href": "https://www.tiktok.com/@hanxthvy"},
+                      ]:
+                          a(
+                              key=s["label"],
+                              href=s["href"],
+                              target="_blank",
+                              rel="noreferrer",
+                              className="hover:text-ink transition-colors",
+                          ):
+                              s["label"]

@@ -5,7 +5,7 @@
   "root": "./src",
   "outputDir": "./dist",
   "server": {
-    "port": 5173,
+    "port": 4173,
     "host": "127.0.0.1"
   },
   "compiler": {
@@ -23,23 +23,24 @@
     "theme": {
       "extend": {
         "colors": {
-          "canvas": "#f7f7f4",
-          "canvas-soft": "#fafaf7",
-          "surface-card": "#ffffff",
-          "surface-strong": "#e6e5e0",
-          "hairline": "#e6e5e0",
-          "hairline-soft": "#efeee8",
-          "hairline-strong": "#cfcdc4",
+          "canvas": "#16171d",
+          "canvas-soft": "#14151b",
+          "surface-card": "#20212a",
+          "surface-raised": "#1b1c24",
+          "surface-strong": "#2c2d38",
+          "hairline": "#302d38",
+          "hairline-soft": "#282630",
+          "hairline-strong": "#3b3440",
           "primary": {
-            "DEFAULT": "#cc785c",
-            "active": "#a9583e"
+            "DEFAULT": "#b0614a",
+            "active": "#c97a5f"
           },
           "on-primary": "#ffffff",
-          "ink": "#26251e",
-          "body": "#5a5852",
-          "body-strong": "#26251e",
-          "muted": "#807d72",
-          "muted-soft": "#a09c92",
+          "ink": "#ffffff",
+          "body": "#b9b9bb",
+          "body-strong": "#ececf0",
+          "muted": "#8e8896",
+          "muted-soft": "#6f6879",
           "timeline": {
             "thinking": "#dfa88f",
             "grep": "#9fc9a2",
@@ -50,21 +51,33 @@
           "semantic": {
             "success": "#1f8a65",
             "error": "#cf2d56"
-          }
+          },
+          "canvas-light": "#e9ebdf",
+          "surface-inset": "#0e0e0e",
+          "surface-chip": "#ced0c6",
+          "surface-search": "#f7f8f4",
+          "hairline-warm": "#433e38",
+          "outline": "#4d4657",
+          "ink-faint": "#8e8896",
+          "ink-off": "#63606b",
+          "send": "#518dd2",
+          "surface-soft": "#181920"
         },
         "fontFamily": {
           "sans": [
             "Inter",
             "system-ui",
-            "-apple-system",
-            "Helvetica Neue",
-            "Helvetica",
-            "Arial",
             "sans-serif"
           ],
           "mono": [
             "JetBrains Mono",
             "monospace"
+          ],
+          "label": [
+            "Space Grotesk",
+            "Inter",
+            "system-ui",
+            "sans-serif"
           ]
         },
         "fontSize": {

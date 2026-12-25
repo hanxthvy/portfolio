@@ -1,0 +1,297 @@
+# [xihanzu-NR]
+# Koreografi gulir: satu engine, satu listener.
+#
+# Semua efek hanya menulis transform / opacity / custom property, dijadwalkan
+# lewat satu rAF per frame. Pinning memakai position: sticky (scroll tetap
+# milik browser), bukan mengunci event wheel. Tanpa JS atau saat pengguna minta
+# minim gerak, CSS jatuh ke layout vertikal biasa -- konten tidak pernah
+# tersembunyi.
+#
+# Atribut:
+#   [data-reveal]              muncul saat masuk viewport (kelas .is-revealed)
+#   [data-parallax]            digeser vertikal mengikuti posisi di viewport
+#   [data-hscroll] + _track    desktop: section di-pin, track digeser horizontal
+#   [data-stack] + _card       kartu menumpuk; kartu tertutup mengecil/memudar
+#   [data-swap] + _panel       section di-pin; panel berganti sesuai progres
+#   [data-expand] + _target    frame melebar dari kecil ke penuh (scroll expand)
+
+def _reduced():
+    try:
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    except:
+        return False
+
+def _is_desktop():
+    try:
+        return window.matchMedia("(min-width: 900px)").matches
+    except:
+        return True
+
+def _clamp(v, a, b):
+    return Math.max(a, Math.min(b, v))
+
+def _rect(el):
+    try:
+        return el.getBoundingClientRect()
+    except:
+        return {"top": 0, "height": 0, "left": 0, "width": 0}
+
+export def init_motion(root):
+    if not root:
+        return lambda: None
+
+    reveals = Array.from(root.querySelectorAll("[data-reveal]"))
+    parallax = Array.from(root.querySelectorAll("[data-parallax]"))
+    hscrolls = Array.from(root.querySelectorAll("[data-hscroll]"))
+    stacks = Array.from(root.querySelectorAll("[data-stack]"))
+    swaps = Array.from(root.querySelectorAll("[data-swap]"))
+    expands = Array.from(root.querySelectorAll("[data-expand]"))
+    marquees = []
+    for el in Array.from(root.querySelectorAll("[data-marquee]")):
+        track = el.querySelector(".marquee-track")
+        if track:
+            el.classList.add("is-velocity")
+            marquees.append({"el": el, "track": track, "x": 0.0, "w": 0.0, "hover": False, "visible": True})
+
+    reduced = _reduced()
+
+    # ---------- reveal ----------
+    def reveal_all():
+        for el in reveals:
+            el.classList.remove("reveal-pending")
+            el.classList.add("is-revealed")
+
+    if reduced or len(reveals) == 0:
+        reveal_all()
+    else:
+        # Disembunyikan hanya setelah engine hidup; tanpa JS konten selalu tampil.
+        for el in reveals:
+            el.classList.add("reveal-pending")
+
+    if reduced:
+        return lambda: None
+
+    # ---------- hscroll: hitung panjang pin ----------
+    def layout_hscroll():
+        mobile = not _is_desktop()
+        for outer in hscrolls:
+            track = outer.querySelector("[data-hscroll-track]")
+            if not track:
+                continue
+            if mobile:
+                outer.classList.remove("is-pinned")
+                outer.style.removeProperty("height")
+                continue
+            outer.classList.add("is-pinned")
+            dist = Math.max(0, track.scrollWidth - window.innerWidth)
+            vh = window.innerHeight or 800
+            outer.style.height = f"{int(vh + dist)}px"
+
+    # ---------- per-frame ----------
+    state = {"queued": False}
+
+    def update():
+        state["queued"] = False
+        vh = window.innerHeight or 800
+        sy = window.scrollY or 0
+
+        # --- kumpulkan pengukuran DULU (hindari layout sinkron setelah tulis) ---
+        par_vals = []
+        for el in parallax:
+            parent = el.parentElement
+            if parent:
+                r = _rect(parent)
+                speed = 13.0
+                try:
+                    raw = el.dataset.parallax
+                    if raw and raw != "1":
+                        speed = parse_float(raw)
+                except:
+                    speed = 13.0
+                p = _clamp((vh - r["top"]) / (vh + r["height"]), 0, 1)
+                par_vals.append([el, (p - 0.5) * speed])
+
+        hs_vals = []
+        for outer in hscrolls:
+            if not outer.classList.contains("is-pinned"):
+                continue
+            track = outer.querySelector("[data-hscroll-track]")
+            if not track:
+                continue
+            r = _rect(outer)
+            dist = Math.max(0, track.scrollWidth - window.innerWidth)
+            total = r["height"] - vh
+            p = 0.0
+            if total > 0:
+                p = _clamp(-r["top"] / total, 0, 1)
+            hs_vals.append([track, -p * dist])
+
+        stack_vals = []
+        for box in stacks:
+            cards = Array.from(box.querySelectorAll("[data-stack-card]"))
+            for i in range(len(cards)):
+                card = cards[i]
+                s = 0.0
+                if i + 1 < len(cards):
+                    nr = _rect(cards[i + 1])
+                    # 0 saat kartu berikut masih di bawah layar; 1 saat menutupi.
+                    s = _clamp((vh - nr["top"]) / (vh * 0.6), 0, 1)
+                stack_vals.append([card, s])
+
+        swap_vals = []
+        for outer in swaps:
+            r = _rect(outer)
+            total = r["height"] - vh
+            p = 0.0
+            if total > 0:
+                p = _clamp(-r["top"] / total, 0, 1)
+            panels = Array.from(outer.querySelectorAll("[data-swap-panel]"))
+            swap_vals.append([outer, panels, p])
+
+        exp_vals = []
+        for outer in expands:
+            r = _rect(outer)
+            total = r["height"] - vh
+            p = 0.0
+            if total > 0:
+                p = _clamp(-r["top"] / total, 0, 1)
+            exp_vals.append([outer, p])
+
+        # --- baru tulis ---
+        for pair in par_vals:
+            pair[0].style.transform = f"translate3d(0, {pair[1]:.2f}%, 0)"
+
+        for pair in hs_vals:
+            pair[0].style.setProperty("--hx", f"{pair[1]:.1f}px")
+
+        for pair in stack_vals:
+            pair[0].style.setProperty("--s", f"{pair[1]:.3f}")
+
+        for item in swap_vals:
+            outer = item[0]
+            panels = item[1]
+            p = item[2]
+            n = len(panels)
+            if n == 0:
+                continue
+            idx = Math.min(n - 1, Math.floor(p * n))
+            outer.style.setProperty("--sp", f"{p:.4f}")
+            for j in range(n):
+                if j == idx:
+                    panels[j].setAttribute("data-active", "1")
+                else:
+                    panels[j].removeAttribute("data-active")
+
+        for pair in exp_vals:
+            pair[0].style.setProperty("--ep", f"{pair[1]:.4f}")
+
+        # reveal
+        for el in reveals:
+            if not el.classList.contains("is-revealed"):
+                if _rect(el)["top"] < vh * 0.9:
+                    el.classList.add("is-revealed")
+                    el.classList.remove("reveal-pending")
+
+    def parse_float(s):
+        try:
+            return float(s)
+        except:
+            return 13.0
+
+    def on_scroll():
+        if not state["queued"]:
+            state["queued"] = True
+            window.requestAnimationFrame(update)
+
+    # ---------- marquee velocity ----------
+    # Kecepatan marquee mengikuti gulir: cepat saat menggulir, melambat ke
+    # dasar saat diam; arah berbalik kalau gulir ke atas. Satu rAF, hanya
+    # aktif saat marquee terlihat. Tanpa JS, CSS animation yang jalan.
+    mq = {"raf": 0, "last": 0.0, "sy": 0.0, "vel": 0.0}
+    mq_obs = []
+
+    def mq_measure():
+        for m in marquees:
+            m["w"] = m["track"].scrollWidth / 2.0
+
+    def mq_frame(now):
+        mq["raf"] = window.requestAnimationFrame(mq_frame)
+        dt = Math.min(64.0, Math.max(1.0, now - mq["last"]))
+        mq["last"] = now
+        sy = window.scrollY or 0
+        delta = sy - mq["sy"]
+        mq["sy"] = sy
+        target = _clamp(delta / dt, -40.0, 40.0)
+        mq["vel"] = mq["vel"] + (target - mq["vel"]) * 0.12
+        v = mq["vel"]
+        # Saat diam (vel ~ 0) marquee tetap melaju pelan dan lurus; skew hanya
+        # muncul saat benar-benar menggulir, dan menghilang bersama vel.
+        moving = v > 0.35 or v < -0.35
+        skew = _clamp(v * 0.42, -6.0, 6.0) if moving else 0.0
+        speed = _clamp(0.032 + v * 0.6, -1.4, 1.4)
+        for m in marquees:
+            if not m["visible"] or m["hover"] or m["w"] <= 0:
+                continue
+            step = speed * dt
+            x = m["x"] - step
+            w = m["w"]
+            if x <= -w:
+                x = x + w
+            elif x > 0:
+                x = x - w
+            m["x"] = x
+            m["track"].style.setProperty("--mx", f"{x:.1f}px")
+            m["track"].style.setProperty("--mw", f"{skew:.2f}deg")
+
+    def mq_hover(m, on):
+        def handler(_):
+            m["hover"] = on
+        return handler
+
+    if len(marquees) > 0:
+        for m in marquees:
+            el = m["el"]
+            enter = mq_hover(m, True)
+            leave = mq_hover(m, False)
+            el.addEventListener("pointerenter", enter)
+            el.addEventListener("pointerleave", leave)
+            def mq_seen(entries, entry={"isIntersecting": True}, m=m):
+                for e in entries:
+                    if e["isIntersecting"]:
+                        m["visible"] = True
+                        return
+                m["visible"] = False
+            try:
+                obs = IntersectionObserver(mq_seen)
+                obs.observe(el)
+                mq_obs.append(obs)
+            except:
+                pass
+        mq_measure()
+        mq["last"] = window.performance.now()
+        mq["raf"] = window.requestAnimationFrame(mq_frame)
+
+    def on_resize():
+        layout_hscroll()
+        mq_measure()
+        on_scroll()
+
+    layout_hscroll()
+    update()
+    window.addEventListener("scroll", on_scroll, {"passive": True})
+    window.addEventListener("resize", on_resize)
+    window.addEventListener("load", on_scroll, {"once": True})
+    try:
+        document.fonts.ready.then(lambda _: on_resize())
+    except:
+        pass
+
+    def bersih():
+        window.removeEventListener("scroll", on_scroll)
+        window.removeEventListener("resize", on_resize)
+        window.removeEventListener("load", on_scroll)
+        if mq["raf"]:
+            window.cancelAnimationFrame(mq["raf"])
+        for obs in mq_obs:
+            obs.disconnect()
+    return bersih

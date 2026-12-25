@@ -1,0 +1,33 @@
+# [xihanzu-NR]
+# Section "Bukti": scroll stacking + scroll expand + parallax.
+from "react" import useState
+
+component StackCard(art, i=0):
+    figure(
+        data_stack_card="1",
+        style={"--i": f"{i}", "zIndex": f"{i + 1}"},
+        className="stack-card card p-4 sm:p-5",
+    ):
+        div(className="overflow-hidden rounded-[8px] border border-hairline bg-surface-card"):
+            img(
+                src=art["image"],
+                alt=art["title"],
+                loading="lazy",
+                decoding="async",
+                className="w-full aspect-[16/10] object-cover",
+            )
+        div(className="mt-5 px-1 pb-2"):
+            p(className="eyebrow text-ink-muted"):
+                f"{art['category']} / {art['date']}"
+            h3(className="mt-2 text-[clamp(1.25rem,2vw,1.6rem)] font-medium leading-[1.2] tracking-[-0.01em] text-ink"):
+                art["title"]
+            p(className="mt-2 max-w-[62ch] text-[15px] leading-[1.75] text-body"):
+                art["description"]
+            p(className="mt-4 font-mono text-[12px] uppercase tracking-[0.3px] text-ink-muted"):
+                art["metrics"]
+
+component EvidenceStack(artifacts):
+    div(data_stack="1", className="flex flex-col gap-6 sm:gap-8"):
+        for i in range(len(artifacts)):
+            if artifacts[i]["image"]:
+                StackCard(key=artifacts[i]["id"], art=artifacts[i], i=i)

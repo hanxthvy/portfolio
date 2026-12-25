@@ -1,0 +1,17 @@
+# [xihanzu-NR]
+from "react" import useEffect, useRef
+from "../utils/scene3d" import init_scene3d
+
+
+component HeroScene():
+    canvas_ref = useRef(None)
+
+    def setup():
+        el = canvas_ref.current
+        if not el:
+            return lambda: None
+        return init_scene3d(el)
+
+    useEffect(setup, [])
+
+    canvas(ref=canvas_ref, className="absolute inset-0 h-full w-full")

@@ -1,0 +1,149 @@
+# [xihanzu-NR]
+# Hero + marquee + stat strip.
+# Scroll transform: konten hero bergeser dan memudar mengikuti gulir
+# (ditulis langsung ke style lewat ref, tanpa render ulang React).
+from "react" import useEffect, useRef
+from "../utils/scrollEngine.hys" import on_scroll, prefers_reduced_motion
+from "../utils/particleRays.js" import mountParticleRays
+from "../data/portfolioData" import profile, stats
+
+keywords = [
+    "Linux kernel", "Rust", "HydraScript", "Proxmox VE", "WireGuard",
+    "C / DTS", "React", "Vite", "Docker", "LXC", "Qwen3", "GGUF",
+]
+
+component HeroSection():
+    inner_ref = useRef(None)
+    cue_ref = useRef(None)
+    rays_ref = useRef(None)
+
+    def rays_effect():
+        el = rays_ref.current
+        if not el:
+            return lambda: None
+        return mountParticleRays(el, {
+            "color": "#b0614a",
+            "particleColor": "#dfa88f",
+            "angle": 0,
+            "spread": 1,
+            "particleCount": 16500,
+            "sparkle": 1,
+            "rippleStrength": 1,
+            "intro": True,
+            "intensity": 1,
+            "length": 1,
+            "originX": 0.5,
+            "rayCount": 12,
+            "particleSize": 1,
+            "speed": 1,
+            "hoverRadius": 0.16,
+            "rippleSpeed": 1,
+            "introDuration": 1.6,
+            "lightMode": False,
+        })
+
+    def scroll_effect():
+        if prefers_reduced_motion():
+            return lambda: None
+
+        def handle(frame):
+            # frame["hero"] 0..1 sepanjang viewport pertama (scrollEngine).
+            # e = scrollY / tinggi hero, jadi tetap benar walau hero > 100vh.
+            p = frame["hero"]
+            if inner_ref.current:
+                lift = p * -110
+                fade = 1 - Math.min(1, p * 1.6)
+                scale = 1 - p * 0.07
+                inner_ref.current.style.transform = f"translate3d(0, {lift:.1f}px, 0) scale({scale:.4f})"
+                inner_ref.current.style.opacity = f"{fade:.3f}"
+            if cue_ref.current:
+                cue_ref.current.style.opacity = f"{Math.max(0.0, 1 - p * 3.2):.3f}"
+
+        return on_scroll(handle)
+
+    useEffect(scroll_effect, [])
+    useEffect(rays_effect, [])
+
+    div(className="relative"):
+        # Latar hero: sinar + debu WebGL2 (particleRays.js), di atas grid tipis.
+        div(className="pointer-events-none absolute inset-0 overflow-hidden", aria_hidden=True):
+            div(className="absolute inset-0 bg-grid opacity-60"): ""
+            canvas(ref=rays_ref, className="absolute inset-0 block h-full w-full"): ""
+            div(className="absolute inset-y-0 left-0 right-0 mx-auto max-w-[1209px] border-x border-hairline hidden sm:block"): ""
+
+        section(
+            id="top",
+            className="relative z-10 min-h-[calc(100svh-64px)] flex flex-col items-center justify-center px-5 sm:px-9 pt-10 pb-20 text-center",
+        ):
+            div(ref=inner_ref, className="w-full max-w-[1200px] mx-auto will-change-transform"):
+                p(className="eyebrow flex items-center justify-center gap-3 text-ink-muted"):
+                    span(className="inline-block w-6 h-px bg-ink-faint"): ""
+                    "Developer · Systems & Compiler Enthusiast"
+                    span(className="inline-block w-6 h-px bg-ink-faint"): ""
+
+                # SplitText: tiap karakter naik + blur→tajam, bertahap.
+                # murni CSS keyframe (animation-delay per huruf), tanpa JS.
+                h1(className="display-hero mt-6 text-ink", aria_label="Reyhan Akhtar Afriansyah"):
+                    span(className="block text-balance", aria_hidden="true"):
+                        for i in range(len("Reyhan Akhtar")):
+                            span(key=f"n{i}", className="split-char", style={"animationDelay": f"{i * 26}ms"}):
+                                "Reyhan Akhtar"[i]
+                    span(className="block text-balance text-ink/95", aria_hidden="true"):
+                        for i in range(len("Afriansyah")):
+                            span(key=f"a{i}", className="split-char", style={"animationDelay": f"{(12 + i) * 26}ms"}):
+                                "Afriansyah"[i]
+
+                p(
+                    className="mt-7 mx-auto max-w-[54ch] text-balance text-[clamp(0.95rem,1.7vw,1.2rem)] font-normal leading-[1.65] text-body"
+                ):
+                    profile["tagline"]
+
+                div(className="mt-9 flex flex-wrap items-center justify-center gap-3"):
+                    a(href="#karya", className="btn btn-primary group"):
+                        span(): "Lihat Karya"
+                        span(className="transition-transform group-hover:translate-y-0.5"): "↓"
+                    a(href="#kontak", className="btn btn-ghost"):
+                        span(): "Hubungi Saya"
+                        span(className="text-ink-muted"): "↗"
+
+                div(
+                    className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[12px] uppercase tracking-[0.2px] text-ink-muted"
+                ):
+                    span(): profile["status"]
+                    span(className="text-hairline-strong"): "/"
+                    span(): "Kroya, Jawa Tengah"
+                    span(className="text-hairline-strong"): "/"
+                    span(): profile["dailyOS"]
+
+            div(ref=cue_ref, className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 font-mono text-[11px] uppercase tracking-[0.3px] text-ink-muted"):
+                span(): "Scroll"
+                span(className="block w-px h-8 bg-gradient-to-b from-ink-faint to-transparent"): ""
+
+        # Marquee kata kunci
+        div(className="relative z-10 border-y border-hairline bg-surface-soft/60 py-4 overflow-hidden marquee", data_marquee="1"):
+            div(className="marquee-track items-center gap-10 pr-10 font-mono text-[12px] uppercase tracking-[0.3px] text-ink-muted"):
+                for rep in range(2):
+                    div(key=f"rep-{rep}", className="flex items-center gap-10 pr-10"):
+                        for kw in keywords:
+                            span(key=f"m{rep}-{kw}", className="inline-flex items-center gap-10 whitespace-nowrap"):
+                                span(): kw
+                                span(className="text-hairline-strong"): "/"
+            div(className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-canvas to-transparent"): ""
+            div(className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-canvas to-transparent"): ""
+
+        # Stat strip
+        div(className="relative z-10 border-b border-hairline"):
+            div(className="mx-auto max-w-[1209px] px-5 sm:px-9 grid grid-cols-2 lg:grid-cols-4"):
+                for i in range(len(stats)):
+                    div(
+                        key=stats[i]["label"],
+                        className="py-8 px-4 sm:px-8"
+                        + ("" if i == 0 else " border-l border-hairline"),
+                        data_reveal="rise",
+                    ):
+                        p(className="eyebrow"):
+                            stats[i]["label"]
+                        p(className="mt-2 text-[clamp(1.15rem,1.8vw,1.4rem)] font-normal leading-[1.2] tracking-[-0.01em] text-ink"):
+                            stats[i]["value"]
+                        p(className="mt-2 text-[13.5px] font-normal leading-[1.55] text-muted"):
+                            stats[i]["desc"]
